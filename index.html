@@ -83,6 +83,65 @@
       color: var(--primary-foreground);
       border-color: var(--primary);
     }
+    @property --fade-start {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+    @property --fade-end {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+    .subtab-list {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: inline proximity;
+      scroll-padding-inline: 2rem;
+    }
+    @supports (animation-timeline: scroll(self inline)) {
+      .subtab-list {
+        --fade-size: 2.25rem;
+        mask:
+          linear-gradient(black, black) no-clip subtract,
+          linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+          linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+        animation: reveal-fade-start linear both, hide-fade-end linear both;
+        animation-timeline: scroll(self inline);
+        animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+      }
+    }
+    @keyframes reveal-fade-start {
+      to { --fade-start: var(--fade-size); }
+    }
+    @keyframes hide-fade-end {
+      from { --fade-end: var(--fade-size); }
+    }
+    .subtab-btn {
+      position: relative;
+      flex: none;
+      scroll-snap-align: start;
+      min-block-size: 40px;
+      color: var(--muted-foreground);
+    }
+    .subtab-btn:hover {
+      color: var(--foreground);
+      background-color: color-mix(in srgb, var(--secondary) 55%, transparent);
+    }
+    .subtab-btn:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+    .subtab-btn[aria-selected="true"] {
+      color: var(--primary);
+      background-color: color-mix(in srgb, var(--primary) 10%, transparent);
+    }
+    .subtab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid var(--primary);
+    }
     .tier-S { background: color-mix(in srgb, var(--error) 18%, transparent); color: var(--error); border-color: color-mix(in srgb, var(--error) 45%, transparent); }
     .tier-A { background: color-mix(in srgb, var(--warning) 18%, transparent); color: var(--warning); border-color: color-mix(in srgb, var(--warning) 45%, transparent); }
     .tier-B { background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--primary); border-color: color-mix(in srgb, var(--primary) 40%, transparent); }
@@ -134,7 +193,7 @@
             <input
               id="globalSearch"
               type="text"
-              placeholder="全站即時搜尋（中/日文角色、武器、配件、技能）..."
+              placeholder="全站即時搜尋（角色、武器、配件、刷關、卑鄙戰術）..."
               class="w-full px-3 py-2 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]"
             />
             <button id="clearGlobalSearch" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] px-1" title="清除">✕</button>
@@ -374,6 +433,7 @@
         <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] px-3 py-2 text-xs leading-relaxed text-[var(--foreground)]">
           <span class="px-1.5 py-0.5 rounded border lv-4 font-bold mr-1.5">LV4 低難度速查</span>
           <strong>未解鎖 INF 前</strong>：刷 <strong class="text-[var(--primary)]">HARDEST M59</strong>（M55～59 皆可提前高機率掉 LV4，M59 繞外圍拆船最穩）；<strong>開 INF 後</strong>：優先刷物主所屬 <strong class="text-[var(--primary)]">M1～37 縮小池</strong>（M2／M8／M18 洞窟／M33 安全點）或 <strong class="text-[var(--primary)]">INF M47 放置</strong>；<strong>DLC 任務包武器箱</strong>：帶任意 LV1 火箭筒刷 <strong class="text-[var(--primary)]">INF DLC8</strong> 一發推百足墜落即可無門檻拿 LV4！
+          <button type="button" onclick="jumpToTipsSubTab('weapon-farm')" class="ml-1.5 font-semibold text-[var(--link)] hover:underline">查看完整刷武器攻略 →</button>
         </div>
       </div>
 
@@ -433,76 +493,238 @@
 
     <!-- ==================== TAB 6: FARMING & TIPS ==================== -->
     <section id="tab-tips" class="tab-panel hidden space-y-5">
-      <!-- Interactive Armor Growth Calculator -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
-        <div>
-          <h2 class="text-base font-bold">裝甲值 (AP) 成長公式試算機（アーマー稼ぎ計算機）</h2>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-            公式：<code>a = 裝備配件後AP ÷ 初始AP</code>；單場成長量 = <code>該角初始AP × (隊內最大a ÷ 該角a) × 關卡倍率b</code>。讓牽引角裝「新型/赤色海龜鎧甲 LV4 (×1.45)」、被帶角裝「獵豹釘鞋 LV4 (×0.8)」可爆發式刷甲！
-          </p>
+      <!-- Sub-tab Navigation -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden shadow-sm">
+        <div class="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-bold">刷關＆實戰攻略分類（稼ぎ・小ネタ・裏技）</div>
+          <div class="text-xs text-[var(--muted-foreground)]">分拆四大主題：刷武器、刷裝甲、實戰必學＆隱藏機制、卑鄙逃課戰術</div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-          <label class="space-y-1">
-            <span class="text-[var(--muted-foreground)]">牽引角 初始AP（例:飛翼3P β=640）</span>
-            <input id="calcLeadBase" type="number" value="640" min="100" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] tabular-nums" />
-          </label>
-          <label class="space-y-1">
-            <span class="text-[var(--muted-foreground)]">牽引角 目前AP（無配件）</span>
-            <input id="calcLeadCur" type="number" value="50000" min="100" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] tabular-nums" />
-          </label>
-          <label class="space-y-1">
-            <span class="text-[var(--muted-foreground)]">牽引角 配件倍率</span>
-            <select id="calcLeadAcc" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)]">
-              <option value="1.45">新型/赤色海龜鎧甲 LV4 (×1.45)</option>
-              <option value="1.4">海龜鎧甲 LV4 (×1.40)</option>
-              <option value="1.36">綠色大象夾克 LV4 (×1.36)</option>
-              <option value="1.0">無裝甲加成 (×1.00)</option>
-            </select>
-          </label>
-          <label class="space-y-1">
-            <span class="text-[var(--muted-foreground)]">刷關目標（倍率 b）</span>
-            <select id="calcStageB" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)]">
-              <option value="0.097">INF M46 刷角刷甲 (b ≈ 0.097)</option>
-              <option value="0.0925">INF M47 放置刷甲 (b ≈ 0.0925)</option>
-              <option value="0.1575">ARM M47 放置刷甲 (b ≈ 0.1575)</option>
-              <option value="0.21">INF M60 最終戰刷甲 (b ≈ 0.210)</option>
-              <option value="0.334">ARM DLC8 推蜈蚣 (b ≈ 0.334)</option>
-              <option value="0.357">ARM M60 最終戰 (b ≈ 0.357)</option>
-              <option value="0.672">ARM DLC11 逆轉滿甲 (b ≈ 0.672)</option>
-            </select>
-          </label>
-          <label class="space-y-1">
-            <span class="text-[var(--muted-foreground)]">被練角 初始AP（例:劍兵5 γ=4320）</span>
-            <input id="calcTrainBase" type="number" value="2000" min="100" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] tabular-nums" />
-          </label>
-          <label class="space-y-1">
-            <span class="text-[var(--muted-foreground)]">被練角 目前AP（無配件）</span>
-            <input id="calcTrainCur" type="number" value="2000" min="100" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] tabular-nums" />
-          </label>
-          <label class="space-y-1">
-            <span class="text-[var(--muted-foreground)]">被練角 配件倍率</span>
-            <select id="calcTrainAcc" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)]">
-              <option value="0.8">獵豹釘鞋 LV4 (×0.80 降a極速刷)</option>
-              <option value="0.85">獵豹釘鞋 LV3 (×0.85)</option>
-              <option value="1.0">一般配件 (×1.00)</option>
-            </select>
-          </label>
-          <div class="flex items-end">
-            <div id="calcOutput" class="w-full p-2.5 rounded-lg bg-[var(--background)] border border-[var(--primary)] text-xs"></div>
+        <div
+          id="tipsSubNav"
+          class="subtab-list no-scrollbar border-t border-[var(--card-border)] px-2"
+          role="tablist"
+          focusgroup="tablist nomemory wrap"
+          aria-label="刷關＆小技巧分類"
+        >
+          <button
+            type="button"
+            role="tab"
+            id="tips-tab-weapon-farm"
+            data-subtab="weapon-farm"
+            aria-selected="true"
+            focusgroupstart
+            class="subtab-btn px-3.5 py-2.5 text-xs font-semibold transition whitespace-nowrap"
+          >
+            刷武器 <span class="opacity-75" id="cntWeaponFarm"></span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tips-tab-armor-farm"
+            data-subtab="armor-farm"
+            aria-selected="false"
+            class="subtab-btn px-3.5 py-2.5 text-xs font-semibold transition whitespace-nowrap"
+          >
+            刷裝甲 <span class="opacity-75" id="cntArmorFarm"></span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tips-tab-mechanics"
+            data-subtab="mechanics"
+            aria-selected="false"
+            class="subtab-btn px-3.5 py-2.5 text-xs font-semibold transition whitespace-nowrap"
+          >
+            實戰必學小技巧＆隱藏機制 <span class="opacity-75" id="cntMechanics"></span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tips-tab-cheese"
+            data-subtab="cheese"
+            aria-selected="false"
+            class="subtab-btn px-3.5 py-2.5 text-xs font-semibold transition whitespace-nowrap"
+          >
+            卑鄙戰術 <span class="opacity-75" id="cntCheese"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sub-tab Panels (no gap/space-y on container, no box styling on tabpanels for hidden="until-found") -->
+      <div id="tipsPanels">
+        <!-- SUBTAB 1: WEAPON FARMING -->
+        <div id="tips-panel-weapon-farm" role="tabpanel" aria-labelledby="tips-tab-weapon-farm" data-subtab="weapon-farm">
+          <div class="space-y-5">
+            <!-- Core Weapon Farming Rules -->
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+              <div>
+                <h2 class="text-base font-bold">刷武器核心規則速查（武器・スキルLv上げ）</h2>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">本作武器不是打怪掉紅綠箱（DLC 任務包除外），而是靠<strong>救援地圖上的倒地弟兄姊妹</strong>並過關來取得該物主的「物主武器」與提升技能等級！</p>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+                  <div class="font-bold text-[var(--primary)]">救出＆DLC 武器箱機制</div>
+                  <p class="text-[var(--muted-foreground)] leading-relaxed">救出未持有角色可取得對應武器；重複救出會累積技能經驗（最高 Lv10 解鎖全部 10 類裝備權限）。DLC 追加任務包武器則需撿取地圖上的<strong>綠色武器箱</strong>取得。</p>
+                </div>
+                <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+                  <div class="font-bold text-[var(--warning)]">難度對應武器與救人上限</div>
+                  <p class="text-[var(--muted-foreground)] leading-relaxed">
+                    <strong>EASY/NORMAL</strong>：LV1~2（救 3 人）｜<strong>HARD</strong>：LV2~3（救 3 人）<br/>
+                    <strong>HARDEST</strong>：LV3~4（M30+ 救 4 人；M55~59 提前高機率掉 LV4）<br/>
+                    <strong>INF / ARM</strong>：LV3(含金武)~LV4（M31+ 救 5 人；M34 固定 1 人、M60 為 0 人）
+                  </p>
+                </div>
+                <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+                  <div class="font-bold text-[var(--error)]">LV3 金武＆補圖鑑提醒</div>
+                  <p class="text-[var(--muted-foreground)] leading-relaxed">INF 只會掉 LV3～LV4，補低等圖鑑請刷 <strong>EASY DLC11</strong>（5 人可救）與 <strong>HARD M42</strong>（專刷 LV2）。此外許多 <strong>LV3 金武</strong>（爆破刺針 ST改、萊桑德・精英、金狂虎等）實戰表現甚至超越 LV4！</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- High-Efficiency Weapon Farming Stages -->
+            <div class="space-y-3">
+              <h2 class="text-base font-bold">高效率刷武器關卡總整理（武器・ブラザー稼ぎ）</h2>
+              <div id="weaponFarmingGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </div>
+
+            <!-- Narrowed Pool Sniper Table -->
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+              <div>
+                <h2 class="text-base font-bold">特定物主「縮小池」精準狙擊表（ブラザー狙い打ち周回）</h2>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+                  M38 起全角色（含特典與已購 DLC）皆會進入隨機池而大幅稀釋機率；若目標角色的「初登場區間」在 M37 以前，改刷對應縮小池關卡能明顯提高出現率！（可搭配「重開 APP 洗名單」秘技，切勿按撤退）
+                </p>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs border-collapse min-w-[640px]">
+                  <caption class="sr-only">各關卡區間可出現之弟兄姊妹縮小池與推薦狙擊關卡</caption>
+                  <thead>
+                    <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+                      <th scope="col" class="py-2 px-2.5 font-semibold whitespace-nowrap">關卡區間</th>
+                      <th scope="col" class="py-2 px-2.5 font-semibold whitespace-nowrap">推薦狙擊關卡</th>
+                      <th scope="col" class="py-2 px-2.5 font-semibold">本區間新加入／重點可刷角色池</th>
+                      <th scope="col" class="py-2 px-2.5 font-semibold">戰術重點</th>
+                    </tr>
+                  </thead>
+                  <tbody id="poolFarmingBody" class="divide-y divide-[var(--card-border)]"></tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- High-Efficiency Farming Maps -->
-      <div class="space-y-3">
-        <h2 class="text-base font-bold">高效率刷關地圖總整理（高効率稼ぎマップ）</h2>
-        <div id="farmingGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-      </div>
+        <!-- SUBTAB 2: ARMOR FARMING -->
+        <div id="tips-panel-armor-farm" role="tabpanel" aria-labelledby="tips-tab-armor-farm" data-subtab="armor-farm" hidden="until-found">
+          <div class="space-y-5">
+            <!-- Interactive Armor Growth Calculator -->
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+              <div>
+                <h2 class="text-base font-bold">裝甲值 (AP) 成長公式試算機（アーマー稼ぎ計算機）</h2>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+                  公式：<code>a = 裝備配件後AP ÷ 初始AP</code>；單場成長量 = <code>該角初始AP × (隊內最大a ÷ 該角a) × 關卡倍率b</code>。讓牽引角裝「新型/赤色海龜鎧甲 LV4 (×1.45)」、被帶角裝「獵豹釘鞋 LV4 (×0.8)」可爆發式刷甲！
+                </p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <label for="calcLeadBase" class="space-y-1">
+                  <span class="text-[var(--muted-foreground)]">牽引角 初始AP（例:飛翼3P β=640）</span>
+                  <input id="calcLeadBase" type="number" value="640" min="100" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] tabular-nums" />
+                </label>
+                <label for="calcLeadCur" class="space-y-1">
+                  <span class="text-[var(--muted-foreground)]">牽引角 目前AP（無配件）</span>
+                  <input id="calcLeadCur" type="number" value="50000" min="100" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] tabular-nums" />
+                </label>
+                <label for="calcLeadAcc" class="space-y-1">
+                  <span class="text-[var(--muted-foreground)]">牽引角 配件倍率</span>
+                  <select id="calcLeadAcc" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)]">
+                    <option value="1.45">新型/赤色海龜鎧甲 LV4 (×1.45)</option>
+                    <option value="1.4">海龜鎧甲 LV4 (×1.40)</option>
+                    <option value="1.36">綠色大象夾克 LV4 (×1.36)</option>
+                    <option value="1.0">無裝甲加成 (×1.00)</option>
+                  </select>
+                </label>
+                <label for="calcStageB" class="space-y-1">
+                  <span class="text-[var(--muted-foreground)]">刷關目標（倍率 b）</span>
+                  <select id="calcStageB" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)]">
+                    <option value="0.097">INF M46 刷角刷甲 (b ≈ 0.097)</option>
+                    <option value="0.0925">INF M47 放置刷甲 (b ≈ 0.0925)</option>
+                    <option value="0.1575">ARM M47 放置刷甲 (b ≈ 0.1575)</option>
+                    <option value="0.21">INF M60 最終戰刷甲 (b ≈ 0.210)</option>
+                    <option value="0.334">ARM DLC8 推蜈蚣 (b ≈ 0.334)</option>
+                    <option value="0.357">ARM M60 最終戰 (b ≈ 0.357)</option>
+                    <option value="0.672">ARM DLC11 逆轉滿甲 (b ≈ 0.672)</option>
+                  </select>
+                </label>
+                <label for="calcTrainBase" class="space-y-1">
+                  <span class="text-[var(--muted-foreground)]">被練角 初始AP（例:劍兵5 γ=4320）</span>
+                  <input id="calcTrainBase" type="number" value="2000" min="100" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] tabular-nums" />
+                </label>
+                <label for="calcTrainCur" class="space-y-1">
+                  <span class="text-[var(--muted-foreground)]">被練角 目前AP（無配件）</span>
+                  <input id="calcTrainCur" type="number" value="2000" min="100" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] tabular-nums" />
+                </label>
+                <label for="calcTrainAcc" class="space-y-1">
+                  <span class="text-[var(--muted-foreground)]">被練角 配件倍率</span>
+                  <select id="calcTrainAcc" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)]">
+                    <option value="0.8">獵豹釘鞋 LV4 (×0.80 降a極速刷)</option>
+                    <option value="0.85">獵豹釘鞋 LV3 (×0.85)</option>
+                    <option value="1.0">一般配件 (×1.00)</option>
+                  </select>
+                </label>
+                <div class="flex items-end">
+                  <div id="calcOutput" class="w-full p-2.5 rounded-lg bg-[var(--background)] border border-[var(--primary)] text-xs"></div>
+                </div>
+              </div>
+            </div>
 
-      <!-- Gameplay Tips & Pro Secrets -->
-      <div class="space-y-3">
-        <h2 class="text-base font-bold">實戰必學小技巧＆隱藏機制（攻略小ネタ・FAQ）</h2>
-        <div id="tipsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            <!-- Armor Farming Golden Rules -->
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+              <h2 class="text-base font-bold">刷裝甲公式＆牽引役配裝黃金原則（アーマー育成の基礎）</h2>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+                  <div class="font-bold text-[var(--primary)]">牽引役必選 640 初始甲 β 型</div>
+                  <p class="text-[var(--muted-foreground)] leading-relaxed">本作只有通關結算才能加 AP（無裝甲箱）。因牽引係數取決於 <code>a = 現AP ÷ 初始AP</code>，初期集中灌爆 <strong>飛翼3P β／飛翼5 β／極光姊妹 β</strong>（初始僅 640）可達最高 a 值（滿甲 999,999 時 a ≈ 1,562.5）！</p>
+                </div>
+                <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+                  <div class="font-bold text-[var(--success)]">海龜＋獵豹＝1.8125 倍極速疊加</div>
+                  <p class="text-[var(--muted-foreground)] leading-relaxed">牽引角未達封頂時裝<strong>新型／赤色海龜鎧甲 LV4 (×1.45)</strong>；被帶角裝<strong>獵豹釘鞋 LV4 (×0.80)</strong> 壓低自身 a 值，單場收益立刻放大 <code>1.45 ÷ 0.80 = 1.8125 倍</code>！（若牽引角進場前已 999,999 滿甲，配件上限仍鎖 999,999，則無須再裝海龜）</p>
+                </div>
+                <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+                  <div class="font-bold text-[var(--warning)]">4 人滿編不稀釋＆避開連線限制</div>
+                  <p class="text-[var(--muted-foreground)] leading-relaxed">① 出擊 4 人不會分攤 AP 成長，除非刷單人徽章否則永遠帶滿 1 牽引＋3 新角；<br/>② 有「雙滿甲牽引」時互相輪換海龜／獵豹更省事；<br/>③ 開啟裝甲上限的線上房會無視配件加成，請務必單機或開無限制房刷甲。</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Armor Farming Stages -->
+            <div class="space-y-3">
+              <h2 class="text-base font-bold">高效率刷裝甲關卡推薦（アーマー稼ぎマップ）</h2>
+              <div id="armorFarmingGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTAB 3: GAMEPLAY MECHANICS & TIPS -->
+        <div id="tips-panel-mechanics" role="tabpanel" aria-labelledby="tips-tab-mechanics" data-subtab="mechanics" hidden="until-found">
+          <div class="space-y-5">
+            <div class="space-y-3">
+              <h2 class="text-base font-bold">實戰必學小技巧＆隱藏機制（攻略小ネタ・SP仕様・FAQ）</h2>
+              <div id="tipsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTAB 4: CHEESE TACTICS -->
+        <div id="tips-panel-cheese" role="tabpanel" aria-labelledby="tips-tab-cheese" data-subtab="cheese" hidden="until-found">
+          <div class="space-y-5">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5">
+              <h2 class="text-base font-bold">卑鄙戰術・逃課＆卡點黑科技大全（安置・ハメ・逃課攻略）</h2>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                收錄高難度 INF／ARMAGEDDON 與 DLC 任務包實戰驗證的「卑鄙套路」：包含<strong>一發推百足墜崖、無傷卡點遮蔽物、連發全自動掛機、自殘刷滿 SP 永動機、穿牆無自爆清圖、毒壺逼魔王跳階段</strong>與<strong>超音速位移取消技</strong>。
+              </p>
+            </div>
+            <div id="cheeseGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+        </div>
       </div>
 
       <!-- Reference Sources -->
@@ -1566,34 +1788,289 @@ const TEAMS = [
   }
 ];
 
-// ==================== DATABASE 5: FARMING STAGES (高效率刷關地圖) ====================
-const FARMING_STAGES = [
-  {stage:"HARD M42",jp:"難易度HARD ミッション42",goal:"補齊 LV2 武器圖鑑",bVal:"低（專刷LV2武）",tip:"因 INF 難度只會掉 LV3~4 武器，想解「武器收藏家」補齊 LV2 武器必刷此關！地圖小、怪獸少，帶 LV4 狂野利維坦或火神砲 4 人輪轟即可秒殺，高機動角順手救 3 人極速結算。"},
-  {stage:"EASY DLC11",jp:"DLC ミッション11 (EASY)",goal:"補齊 LV1~2 武器 & 刷角色技能",bVal:"5名待救隊員",tip:"巴哈白金玩家推薦！本篇 EASY 只有 3 位待救隊員，但 DLC11 即使開 EASY 也有高達 5 位可救隊員，刷缺漏的 LV1~2 武器與衝技能等級超級省時！"},
-  {stage:"INF M46「希望獲得更多力量時」",jp:"INF M46 もっと力が欲しいと願うとき",goal:"【全能刷關首選】全角色・LV3/4武・LV4配件・刷甲",bVal:"b ≈ 0.097（救5人）",tip:"全角色（含 DLC）皆會隨機出現！全程只有少數巨獸與小怪，配「4把火神砲計畫＋老虎手套＋維京＋飛龍/男爵」單人 2.5~3 分鐘穩定收工，順便帶 1 位新手角從初始血直接暴漲 4,000+！"},
-  {stage:"INF / ARM M47「進化狂亂」",jp:"INF/ARM M47 進化狂乱",goal:"【全自動掛機刷甲】＋全角色武器",bVal:"INF: 0.093 / ARM: 0.158",tip:"全作最著名放置刷甲關！3 名副角全帶『狂野利維坦』，主控用『爆破刺針GR』(自動突進震波清殘敵防卡點)或退回起點後方樓梯躲藏。手動開局帶尼羅脈衝砲 10 秒可秒半場金蟻！"},
-  {stage:"INF M60「最終決戰」",jp:"INF/ARM M60 最終ミッション",goal:"【本篇最高刷甲倍率】純衝單角血量",bVal:"INF: 0.210 / ARM: 0.357",tip:"無待救隊員，但裝甲倍率是 M46 的 2 倍以上！帶 1 位高甲牽引役(海龜鎧甲)＋3 位初始血角色，打完 1 場直接飆升數萬裝甲，配 4 把狂野利維坦＋維京增傷約 3 分鐘出頭即可收工。"},
-  {stage:"INF DLC1（半放置）",jp:"INF DLCミッション1",goal:"DLC 任務包限定金 LV4 武器箱＋刷甲",bVal:"含武器箱＋5隊員",tip:"開場用高速角（或狂虎一閃）撿完武器箱與 5 名隊員，立刻破壞起點後方月台樓梯柵欄躲入安全死角，靠 3 名副角的『狂野利維坦』自動轟完空中戰機，幾乎零操作壓力！"},
-  {stage:"INF DLC3「魔獸群」",jp:"INF DLCミッション3 魔獣の群れ",goal:"高速安全刷 DLC 全限定武器箱",bVal:"比DLC1更易出高階武",tip:"神級無傷卡點！開場衝向西側立體停車場 1F 樓梯下柱子外側（左後方工廠/停車場邊角），該位置有神秘判定能擋住瓦拉克火焰！持『靈犀刀刃斬擊』或『火神砲』輕鬆虐殺，配『狂虎』極速撿人。"},
-  {stage:"INF / ARM DLC8（一發推蜈蚣）",jp:"INF/ARM DLCミッション8",goal:"【手動最高效率刷甲＋DLC武】1發火箭秒殺王",bVal:"ARM b = 0.334",tip:"神級逃課打法！全隊帶低傷武器（防打斷蜈蚣身體），主控帶 LV1 刺魟 M1(或居魯士1)沿著建築掩體躲過酸液跑到 1 點鐘方向地圖邊緣，等巨大蜈蚣頭部游到懸崖邊時朝崖外射一發火箭，整條蜈蚣直接墜崖秒殺！"},
-  {stage:"ARM DLC11（a值逆轉滿甲）",jp:"ARMAGEDDON DLCミッション11",goal:"【1 場直接衝破 999,999 滿甲！】",bVal:"b ≈ 0.672（全作最高）",tip:"終極刷甲魔法！因 b=0.672，當滿血(999,999)的 640 初始甲牽引角（如飛翼3P β）裝新型海龜鎧甲(×1.45)，被帶初始甲角色裝獵豹釘鞋(×0.80)通關時：a值倍率為 1.45÷0.8×0.672 ≈ 1.218 倍，一戰直接讓任何新角色滿血封頂！"}
+// ==================== DATABASE 5A: WEAPON FARMING STAGES (刷武器關卡) ====================
+const WEAPON_FARMING_STAGES = [
+  {
+    stage:"EASY DLC11「補齊 LV1~2 & 衝技能等級」",
+    jp:"DLC ミッション11 (EASY)",
+    goal:"補齊早期 LV1~2 武器＆衝全角色技能 LV10",
+    tag:"5名待救隊員",
+    tip:"巴哈白金玩家實測首選！本篇 EASY 每一關只有 3 名待救隊員，但 DLC11 即使開 EASY 依然有高達 5 位可救隊員，想衝滿角色技能 LV10 或補齊圖鑑缺漏 LV1~2 武器最省時間！",
+    weaponJump:"精靈甲蟲Q"
+  },
+  {
+    stage:"HARD M42「專刷 LV2 武器圖鑑」",
+    jp:"難易度HARD ミッション42",
+    goal:"補齊 LV2 武器圖鑑（解鎖「武器收藏家」）",
+    tag:"只掉 LV2~3（專補LV2）",
+    tip:"因 INFERNO 只掉 LV3~4 武器，補齊 LV2 圖鑑必刷此關！地圖小且僅少數巨獸，帶 LV4 狂野利維坦、火神砲計畫 4 人輪轟，或雙大師刺劍貼臉秒巨獸，高機動角順手救 3 人極速結算。",
+    weaponJump:"大師刺劍"
+  },
+  {
+    stage:"HARDEST M59「光」（未開 INF 提前刷 LV4）",
+    jp:"HARDEST ミッション59 光",
+    goal:"未解鎖 INF 前提前高機率拿 LV4／金武／LV4配件",
+    tag:"救4人（全角色池）",
+    tip:"M55～59 在 HARDEST 就有機會掉落 LV4 武器與頂級配件！M59 雖是混戰但第 3 波會有不吃玩家誤傷的「藍眼蟻」幫吸仇恨，靠外圍 L 字樓梯牆角擋彈拆完 8 台母艦後遠距狙擊即可穩穩收割。",
+    weaponJump:"萊桑德"
+  },
+  {
+    stage:"INF M44「守護之星」／M49（後半高階武器池）",
+    jp:"INF M44 君にも見える、護りの星 / M49",
+    goal:"全角色隨機池刷 LV3~4 武＆LV4 配件",
+    tag:"救5人（後半高階掉落）",
+    tip:"位於後半高階掉落區且全角色（含 DLC）皆有機會登場。M44 洞窟關可善用『法老姊妹』在上層隔樓板放穿牆龍捲風，或躲進門口轉角丟『突擊甲蟲／精靈甲蟲』安全削光金蟻與蜘蛛後撿人。",
+    weaponJump:"突擊甲蟲"
+  },
+  {
+    stage:"INF M46「希望獲得更多力量時」",
+    jp:"INF M46 もっと力が欲しいと願うとき",
+    goal:"【全能刷關首選】全角色・LV3/4武・金武・LV4配件",
+    tag:"救5人・2.5分鐘",
+    tip:"全作最萬能周回關！第 1 隻幼年怪貼 4 發火神砲計畫後立刻去救 5 位待救隊員兼幫維京吃 3 黃箱；第 2 隻同樣 4 發火神砲給飛龍（或男爵）吃滿 SP；王吼完開維京增傷＋火神砲＋飛龍一龍拳瞬秒！",
+    weaponJump:"火神砲計畫",
+    teamJump:"t_m46_farm"
+  },
+  {
+    stage:"INF M47「進化狂亂」（手動刷武＆救人版）",
+    jp:"INF M47 進化狂乱（手動周回）",
+    goal:"低門檻刷 LV3/4 武・救 5 人・配件",
+    tag:"救5人・開局10秒秒半場",
+    tip:"剛解鎖 INF、武器還不多時的救星！3 名副角帶狂野利維坦（或空中烏龜將蟻群炸出界外）即可開局退回後方樓梯安全清場；主控帶『尼羅・噴射脈衝砲』或『金狂虎』斬空波開局 10 秒秒半場，剩約 10 隻怪時衝出去救 5 人。",
+    weaponJump:"尼羅・噴射脈衝砲"
+  },
+  {
+    stage:"INF DLC1（半放置刷 DLC 武器箱）",
+    jp:"INF DLCミッション1（半放置）",
+    goal:"DLC 任務包限定武器箱（含金 LV4）＋5 名隊員",
+    tag:"含武器箱＋5隊員",
+    tip:"DLC 限定武器（精靈甲蟲Q、雄獅・計畫E 等）只能透過任務包地圖上的綠色武器箱取得！DLC1 開局用高速角／狂虎撿完武器箱與 5 名隊員後，打破起點後方月台樓梯柵欄躲入死角，讓 3 副角拿狂野利維坦自動轟完戰機即可。",
+    weaponJump:"狂野利維坦"
+  },
+  {
+    stage:"INF DLC3「魔獸群」（高速卡點刷 DLC 武）",
+    jp:"INF DLCミッション3 魔獣の群れ",
+    goal:"比 DLC1 更容易出頂級 DLC LV4 武器箱",
+    tag:"無傷卡點・5隊員",
+    tip:"手動刷 DLC 武器箱最高效率圖！開場直接跑向西側立體停車場 1F 樓梯南西柱外側（完全擋住瓦拉克火焰），2 名裝老虎手套的角色持『靈犀刀刃斬擊』或『火神砲計畫』就能在台詞還沒唸完前瞬殺一隻瓦拉克，再靠狂虎極速撿 5 人與武器箱。",
+    weaponJump:"靈犀刀刃斬擊"
+  },
+  {
+    stage:"INF DLC8（一發火箭推百足墜崖）",
+    jp:"INF DLCミッション8（ムカデ突き落とし）",
+    goal:"【零門檻逃課】低等武器白嫖 DLC 頂級武器箱",
+    tag:"LV1 火箭即可通關",
+    tip:"即使剛破關毫無 DLC 裝備也能立刻直衝 INF 甚至末日刷最頂階 DLC 武器箱！只需帶 LV1 刺魟M1 或居魯士II 躲到 1 點鐘懸崖邊，等巨大蜈蚣頭部游到岸邊朝崖外射一發直接墜崖秒殺，空窗期順手撿武器箱與 2~3 名隊員。",
+    weaponJump:"刺魟M1"
+  }
 ];
 
-// ==================== DATABASE 6: TIPS & SECRETS (實用小技巧) ====================
+// ==================== DATABASE 5B: NARROWED POOL SNIPER TABLE (特定物主縮小池) ====================
+const POOL_FARMING_ROWS = [
+  {
+    range:"M1～5",
+    rec:"INF M2「弟兄是地球的黏著劑」／M5",
+    pool:"空襲兵 (EDF5)、噴射步兵 (EDF:IA)、裝甲步兵 (EDF:IR)、阿爾卑斯弟兄、黃金國弟兄、高喬姊妹、遊獵姊妹、斯巴達弟兄、太空弟兄、塔可弟兄、珍奶姊妹、鬱金香姊妹、海盜弟兄、哈卡弟兄、王子弟兄、皇家弟兄",
+    note:"只出現最初 16 位角色！想早早刷滿高喬海克力士、阿爾卑斯 FORK、斯巴達或海盜迫擊砲，刷 M2（純蟻＋巢穴）池子最純淨。"
+  },
+  {
+    range:"M6～13",
+    rec:"INF M8「尋找材料」／M10／M7",
+    pool:"【新增】飛翼兵 (EDF2)、突擊兵 (EDF4)、劍兵 (EDF4)、噴射飛行兵 (EDF:IR)、印加弟兄、牛仔弟兄、飛龍姊妹、騎士弟兄、忍者弟兄、熊貓弟兄、約德爾姊妹、野蠻弟兄（共含 M1~13 池）",
+    note:"想狙擊『爆破刺針ST改』物主劍兵(EDF4)、『大師刺劍』飛翼兵(EDF2)、哥利亞突擊兵(EDF4)、忍者或飛龍姊妹，刷 M8 純飛碟圖最省心！"
+  },
+  {
+    range:"M14～21",
+    rec:"INF M18「注意頭頂」",
+    pool:"【新增】陸戰兵 (EDF3)、飛翼兵 (EDF3P)、空襲兵 (EDF4)、裝甲步兵 (EDF:IA)、GSG 弟兄、無尾熊弟兄、森巴姊妹、直播姊妹、男爵弟兄、獵人弟兄、拳擊手弟兄、鬥牛士弟兄、維京弟兄",
+    note:"想狙擊『維京弟兄』、『突擊甲蟲』空襲兵(EDF4)、『水牛』鬥牛士或『電漿發射器』飛翼3P！M18 全部蜂群待機，開局進洞窟安全卡點放龍捲清光！"
+  },
+  {
+    range:"M22～29",
+    rec:"INF M22「英國的惡夢」／M27「傳說中的男子」",
+    pool:"【新增】陸戰兵 (EDF1)、空襲兵 (EDF2PV)、突擊兵 (EDF5)、飛翼潛行兵 (EDF5)、策略步兵 (EDF:IA)、戰鬥步兵 (EDF:IA)、重裝兵 (EDF:IR)、極光姊妹、點心姊妹、熊熊弟兄、航海弟兄、女僕姊妹(M25+)、瑜珈弟兄",
+    note:"含三大神武物主『狂野利維坦』航海弟兄、『火神砲計畫』空襲兵(2PV)與『AS-100』陸戰兵(1)！M22／M27 皆配戰車支援，FORK-2B 雙人輪切極速收工。"
+  },
+  {
+    range:"M30～37",
+    rec:"INF M33「紅色惡魔」",
+    pool:"【新增】陸戰兵 (EDF2)、陸戰兵 (EDF3P) 背包、飛翼潛行兵 (EDF4)、劍兵 (EDF5)、獵行兵 (EDF:IR)、法老姊妹、貝法娜姊妹、雷貢姊妹",
+    note:"『萊桑德』陸戰兵(2)、『泰坦加農砲』EDF3P背包、『FG格林』劍兵(5)、『靈犀刀刃』法老與『試作兵器CODE:GC2』貝法娜全集中此區！M33 可貼獅身像側面無傷狙擊。"
+  },
+  {
+    range:"M38～59 / DLC",
+    rec:"INF M46／M47／M59／DLC1・3・8",
+    pool:"全角色完全隨機池（涵蓋 M1~37 全部成員＋購入特典與所有已購買 DLC 角色）",
+    note:"因已包含特典與付費 DLC 角色，想刷雙葉理保、魅杏、彩、宇宙人、別Ver軍曹／GR／KR 隊務必進 M38+ 或 DLC 圖（可配合重開 APP 洗名單）。"
+  }
+];
+
+// ==================== DATABASE 5C: ARMOR FARMING STAGES (刷裝甲關卡) ====================
+const ARMOR_FARMING_STAGES = [
+  {
+    stage:"INF M46「希望獲得更多力量時」",
+    jp:"INF M46 もっと力が欲しいと願うとき",
+    goal:"兼顧刷角・刷武・帶 1 位新手刷甲",
+    bVal:"b ≈ 0.096~0.098",
+    tip:"當還需要同步救 5 位角色衝武器與技能時，M46 配 4 火神砲＋維京＋飛龍／男爵僅需 2.5～3 分鐘，同時帶 1 位初始血自由位單場就能灌入 4,000+ AP，綜合收益極高！",
+    teamJump:"t_m46_farm"
+  },
+  {
+    stage:"INF M47「進化狂亂」（放置刷甲版）",
+    jp:"INF M47 進化狂乱（放置稼ぎ）",
+    goal:"全自動連發掛機刷 3 位角色裝甲",
+    bVal:"b ≈ 0.092~0.093（搭配件實質 0.167）",
+    tip:"經典全自動放置神關！3 名副角拿『狂野利維坦』＋主控『爆破刺針GR』三段突進震波清殘兵（無連發手把亦可躲回起點樓梯安全掛機）。牽引角配新型海龜(×1.45)＋被帶角獵豹釘鞋(×0.80)時，實質倍率達 0.167，輕鬆刷到數十萬血！",
+    weaponJump:"爆破刺針GR",
+    teamJump:"t_m47_afk"
+  },
+  {
+    stage:"ARM M47「進化狂亂」（末日放置進階版）",
+    jp:"ARMAGEDDON M47 進化狂乱（放置稼ぎ）",
+    goal:"高血量角色進階放置衝滿 999,999",
+    bVal:"b ≈ 0.157~0.158（搭配件實質 0.284）",
+    tip:"注意陷阱！ARM M47 金蟻太硬，副角若沒裝『老虎金屬手套』會無法一發秒殺金蟻；但若為了裝老虎手套而拔掉海龜／獵豹，實質倍率只有 0.157，反而輸給「INF47 穿海龜＋獵豹(0.167)」！建議副角血破萬、確認能靠海龜＋獵豹穩定放置後再改掛 ARM47。",
+    teamJump:"t_m47_afk"
+  },
+  {
+    stage:"INF / ARM M60「最終決戰」",
+    jp:"INF/ARM M60 最終ミッション",
+    goal:"【本篇最高刷甲倍率】純帶 3 位低甲起飛",
+    bVal:"INF: 0.210 / ARM: 0.357",
+    tip:"無待救隊員，但 AP 倍率是 M46 的兩倍以上！1 名高甲牽引役(海龜鎧甲)＋3 名待練角色，全帶『狂野利維坦』搭配維京增傷約 3 分鐘出頭收工（別忘記長按跳過兩段過場動畫）。打 1～2 場就能讓初始角色輕鬆破數萬血投入實戰。",
+    weaponJump:"狂野利維坦"
+  },
+  {
+    stage:"INF / ARM DLC8（推百足手動刷甲）",
+    jp:"INF/ARM DLCミッション8（手動最高効率）",
+    goal:"【手動時間效率最高】邊刷高甲邊拿 DLC 武器箱",
+    bVal:"ARM b ≈ 0.334",
+    tip:"倍率逼近 ARM M60（約 ARM DLC11 的一半），但完全不吃隊友武器輸出與血量門檻！只需主控躲過 6 波酸液跑到 1 點鐘崖邊一發火箭推巨大蜈蚣（百足）墜崖，是手動單刷裝甲與 DLC8 限定箱的最佳節奏。",
+    weaponJump:"刺魟M1"
+  },
+  {
+    stage:"ARM DLC11（a 值逆轉・一戰滿甲 999,999！）",
+    jp:"ARMAGEDDON DLCミッション11（a値の逆転）",
+    goal:"【終極刷甲魔法】任何初始角色 1 場直衝 999,999 滿甲",
+    bVal:"b ≈ 0.672~0.673（全作最高）",
+    tip:"因 b=0.672，當「640 初始甲滿血牽引角」（如飛翼3P β）裝新型/赤色海龜(×1.45)，「待練初始甲新角」裝獵豹釘鞋(×0.80)通關時：成長倍率為 1.45÷0.80×0.672 ≈ 1.218 倍！只要牽引角初始甲 ≤ 待練角初始甲×1.2（640 牽引角可帶全遊戲所有角色！），打贏 1 場直接從初始甲衝到 999,999 封頂！",
+    teamJump:"t_dlc_9_11"
+  }
+];
+
+// ==================== DATABASE 6A: TIPS & HIDDEN MECHANICS (實戰必學小技巧＆隱藏機制) ====================
 const TIPS = [
-  {cat:"核心操作",title:"背景自動換彈＆切角輪射 (Tactical Fire)",jp:"ブラザーチェンジ＆リロード管理",body:"本作武器裝填時間普遍較正傳長，但<strong>切換到其他隊員後，後台角色依然會持續自動裝填與回復能力/飛行能量</strong>！養成「打空彈夾立刻切下一人」的習慣，就能讓萊桑德、火神砲、精靈甲蟲達成無真空期火力永動機。"},
-  {cat:"角色刷取",title:"重開遊戲刷救出隊員 (リセマラ秘技)",jp:"アプリ再起動によるブラザー再抽選",body:"想刷特定角色（例如航海弟兄、法老或 DLC 角）時，進關跑一圈看倒地隊員是不是目標——<strong>千萬不要按「撤退」</strong>，直接強制關閉重開遊戲再進關，地圖上的待救角色就會全部重新隨機！若不小心按了撤退會鎖定名單，須隨便通關任意 1 關才會解除鎖定。"},
-  {cat:"系統機制",title:"高難度解鎖＆線上 80% 解除裝備限制",jp:"難易度解放＆オンライン制限解除",body:"① 任意難度通關 60 關 → 解鎖 <strong>HARDEST</strong>；<br/>② HARDEST 全 60 關通關 → 解鎖 <strong>INFERNO</strong>；<br/>③ INFERNO 全 60 關＋DLC 任務包 11 關任一難度通關 → 解鎖最高難度 <strong>ARMAGEDDON (末日)</strong>；<br/>④ 總達成率達 <strong>80%</strong>（本作單人/連線進度共通！）即可開啟線上房間「解除武器等級與裝甲上限」。"},
-  {cat:"進階技巧",title:"飛行兵＋地面高速角混搭＆超音速位移",jp:"立体機動＆高速移動テクニック",body:"高難度下純飛行兵橫向閃彈較弱，建議搭配劍兵5（推進衝刺＋推進跳慣性移動）或獵行兵（鋼索拉高後切飛行兵空戰）。此外，持 DLC 武器『狂虎』在空中施放『入魂一閃』瞬間按下飛行/鋼索/天際躍進取消，可繼承極端高速飛越整張地圖；劍兵5持『爆破刺針GR』在突進瞬間按推進跳也能高速飛躍！"},
-  {cat:"戰術觀念",title:"善用倒地救援、回復箱保留與『自殘大絕流』",jp:"回復箱温存＆自傷SP稼ぎ戦術",body:"① 掉落在地上的回復箱與 SP 黃箱<strong>不會隨時間消失</strong>，血滿時別亂撿，留到殘血或給需要開大的角色（如維京、滅絕砲）集中吃；<br/>② 隊友倒地時須剩餘 1/4 以上血量才能長按互動鍵分血救人；<br/>③ 裝備『犀牛大衣』或『灰熊指虎』(挨打回SP特大) 搭配低自傷多段武器（大流士 / 熱腳Scatter），炸自己就能快速刷滿必殺技（俗稱自殘大絕流）！"},
-  {cat:"線上禮儀",title:"多人連線必知四大注意事項",jp:"オンラインマルチプレイのマナー",body:"① <strong>必關必殺演出動畫：</strong>設定內若沒關閉，開必殺會強制打斷全部 4 位玩家的畫面！<br/>② <strong>慎用法老時停：</strong>法老必殺技『賽夏特的嬉戲』會<strong>連帶凍結隊友 9 秒</strong>，野團未經溝通請勿亂放。<br/>③ <strong>注意友軍誤傷 (FF)：</strong>哥利亞、狂野利維坦、皇家衛隊必殺皆會炸死隊友，請注意周圍站位。<br/>④ <strong>DLC 掉落機制：</strong>關卡是否出現 DLC 角色取決於房主是否購買該 DLC。"},
-  {cat:"選武秘訣",title:"LV4 不一定比 LV3 強！「金武」才是隱藏寶藏",jp:"LV3金武器の重要性",body:"本篇每系武器包含「LV1 / LV2 / LV3 / LV3金武 / LV4」共 5 把。許多 LV3 或金武擁有截然不同的神級特性，實戰表現遠超 LV4！例如：<strong>爆破刺針 ST改(LV3金)</strong>、<strong>靈犀刀刃斬擊(LV3)</strong>、<strong>伊瓜蘇・奇點(LV3金)</strong>、<strong>萊桑德・精英(LV3金)</strong>、<strong>FORK-2B(LV3)</strong>、<strong>對空砲・貳式(LV3金)</strong>、<strong>三重海克力士B(LV3金)</strong>、<strong>金狂虎(LV3金)</strong>！"},
-  {cat:"隊伍預設",title:"善用快捷編隊存檔與過場動畫跳過",jp:"チームプリセット＆ムービースキップ",body:"① 在出擊準備畫面將游標停在「出擊」上按 <strong>L1/R1 (Switch L/R)</strong> 可快速切換多組常用隊伍預設（如刷M46隊、M47掛機隊、DLC隊），按 R3 還能自訂隊伍名稱！<br/>② 劇情/BOSS過場動畫中長按 <strong>×鍵 (Switch B / PC Esc)</strong> 即可快速跳過，刷 M60 必備省時習慣。"}
+  {cat:"核心操作",title:"背景自動換彈＆切角輪射 (Tactical Fire)",jp:"ブラザーチェンジ＆リロード管理",body:"本作武器裝填時間普遍較正傳長，但<strong>切換到其他隊員後，後台角色依然會持續自動裝填與回復能力/飛行能量</strong>！養成「打空彈夾立刻切下一人」的習慣，就能讓萊桑德、火神砲計畫、精靈甲蟲Q 達成無真空期火力永動機。"},
+  {cat:"SP隱藏機制",title:"SP 能量槽公式、黃箱分配＆尾刀 10% 分潤規則",jp:"SPポイントの仕様＆配分ルール",body:"① <strong>SP 需求總量公式</strong>：<code>M = 48 × (14 - n)</code>（n 為角色「必殺」數值；例如 10 只需 192pt，而「SP0」的陸戰兵3P背包與重裝兵分別高達 1296pt／816pt）；<br/>② <strong>黃箱獨享不平分</strong>：小黃箱 +100pt、大黃箱 +200pt、珍奶糖 +150pt，<strong>只有吃到的操作角色會加 SP</strong>，記得先切給維京或輸出角再撿；<br/>③ <strong>尾刀分潤與倒地懲罰</strong>：玩家或副角擊殺敵人，隊友可分得該敵 SP 的 <strong>10%（無條件進位）</strong>；但用「非自我強化系必殺技」直接炸死敵人時<strong>發動者本人不會拿擊殺 SP</strong>，且<strong>倒地狀態不會收到任何 SP 分潤</strong>！"},
+  {cat:"配件隱藏機制",title:"擊殺回血／回 SP「無條件進位」紅利法則",jp:"端数切り上げによるアクセサリー補正",body:"擊殺回血量與回 SP 量的計算結果都會<strong>無條件進位成整數</strong>！<br/>① 例如 M49 綠蟻基礎僅 4pt，只要帶了任意「擊殺獲得 SP 提升」配件，即使理論倍率只有 ×1.01 計算出 4.04pt，也會直接進位成 <strong>5pt（實質增幅 +25%！）</strong>；<br/>② 同理「虎鯨項鍊」擊殺回血＝<code>敵 SP × 配件倍率</code> 並無條件進位，殺小怪群時補血與回 SP 效率遠超帳面數字！"},
+  {cat:"角色刷取",title:"重開遊戲刷救出隊員 (リセマラ秘技)",jp:"アプリ再起動によるブラザー再抽選",body:"想刷特定角色（例如航海弟兄、法老或 DLC 角）時，進關跑一圈看倒地隊員是不是目標——<strong>千萬不要按「撤退」</strong>，直接強制關閉重開遊戲再進關，地圖上的待救角色就會全部重新隨機！若不小心按了撤退會鎖定名單，須隨便通關任意 1 關才會解除鎖定（註：重開法不會累計結算裝甲與配件）。"},
+  {cat:"系統機制",title:"高難度解鎖＆線上 80% 解除裝備限制",jp:"難易度解放＆オンライン制限解除",body:"① 任意難度通關 60 關 → 解鎖 <strong>HARDEST</strong>；<br/>② HARDEST 全 60 關通關 → 解鎖 <strong>INFERNO</strong>；<br/>③ INFERNO 全 60 關＋DLC 任務包 11 關任一難度通關 → 解鎖最高難度 <strong>ARMAGEDDON (末日)</strong>；<br/>④ 總達成率達 <strong>80%</strong>（本作單人/連線進度共通，且不區分兵科！）即可開啟線上房間「解除武器等級與裝甲上限」。"},
+  {cat:"實戰觀念",title:"地面補品保留、分血救人＆Pause 查剩餘人數",jp:"回復箱温存・蘇生条件・救出確認",body:"① 地圖掉落的回復箱與 SP 黃箱<strong>不會隨時間消失</strong>，血滿時別亂撿，留給殘血或需要開大的角色集中吃；<br/>② 隊友倒地時，救援者必須保有 <strong>1/4 以上當前血量</strong> 才能長按互動鍵分血救人；<br/>③ 按暫停（Pause）可隨時查看本關「已救出人數／可救總上限」，避免多跑冤枉路；<br/>④ 高難度下純飛行兵橫閃彈幕較弱，建議用劍兵5或獵行兵拉打兼空戰。"},
+  {cat:"選武與AI機制",title:"LV4 不一定贏 LV3 金武＆「AI 副角零自爆」秘密",jp:"LV3金武器の真価＆非操作NPCの仕様",body:"① 本篇每系「LV1 / LV2 / LV3 / LV3金武 / LV4」5 把武器特性往往不同，許多 <strong>LV3／金武實戰遠勝 LV4</strong>：例如<strong>爆破刺針ST改(LV3金)</strong>、<strong>靈犀刀刃斬擊(LV3)</strong>、<strong>伊瓜蘇・奇點(LV3金)</strong>、<strong>萊桑德・精英(LV3金)</strong>、<strong>FORK-2B(LV3)</strong>、<strong>對空砲・貳式(LV3金)</strong>、<strong>金狂虎(LV3金)</strong>；<br/>② 非操作時的 AI 副角雖然攻頻與火力下降，但<strong>副角使用爆炸武器（如狂野利維坦）完全不會炸傷自己</strong>，是 M47／DLC1 掛機陣的核心原理！"},
+  {cat:"操作與快捷",title:"L1/R1 快捷編隊存檔、跳過動畫＆改鍵細節",jp:"プリセット切替・ムービースキップ・キーコンフィグ",body:"① 在出擊準備畫面將游標停在「出擊」上按 <strong>L1/R1 (Switch L/R)</strong> 可瞬間切換預設隊伍（如 M46 隊、M47 掛機隊、DLC 隊），按 <strong>R3</strong> 還能自訂隊伍名稱；<br/>② 過場動畫中長按 <strong>×鍵 (Switch B / PS5 ◯ / PC Esc)</strong> 可跳過動畫（連線需全員長按），刷 M60 必用；<br/>③ 選項內可自訂按鍵，但<strong>按鍵配置依「操作類型」分開儲存</strong>，切換操作類型後記得重設。"},
+  {cat:"線上禮儀",title:"多人連線必知四大注意事項",jp:"オンラインマルチプレイのマナー",body:"① <strong>必關必殺演出動畫：</strong>設定內若沒關閉，開必殺會強制打斷全部 4 位玩家的畫面！<br/>② <strong>慎用法老時停：</strong>法老必殺技『賽夏特的嬉戲』會<strong>連帶凍結隊友 9 秒</strong>，野團未經溝通請勿亂放。<br/>③ <strong>注意友軍誤傷 (FF)：</strong>哥利亞、狂野利維坦、火箭筒與皇家衛隊必殺皆會炸傷隊友，閉所地圖如 M44 尤須留意站位。<br/>④ <strong>DLC 掉落機制：</strong>關卡是否出現 DLC 角色取決於<strong>房主</strong>是否購買該 DLC。"}
+];
+
+// ==================== DATABASE 6B: CHEESE TACTICS (卑鄙戰術・逃課黑科技) ====================
+const CHEESE_TACTICS = [
+  {
+    cat:"機制秒殺",
+    badge:"零裝備門檻",
+    title:"DLC8「一發火箭推百足墜崖」零門檻秒王法",
+    jp:"DLC8 ムカデ1発突き落とし落下死",
+    stage:"INF / ARMAGEDDON DLC8",
+    setup:"主控帶 LV1 刺魟M1（或任意低傷帶爆風火箭筒如居魯士II；切忌高傷或燒夷彈以免打斷百足身體！）＋其餘 3 位副角全部換成 LV1 短射程格鬥武器（防止打斷百足）＋1 位高跑速/機動角躲酸液。",
+    steps:"① 開場先往 1 點鐘方向的櫻花樹／天橋與地圖邊緣懸崖移動；<br/>② INF 版只需用建物掩體躲酸液，ARM 版需應對約 6 波精準拐彎酸液，務必「每波換一棟北進建築」（依序右建築旁 → 西側商店街背 → 區塊牆旁公寓玻璃陽台側 → 北進中型樓 → 較大樓 → 停車場北側巨型公寓北西凹角，最後劍兵5全推進直達崖邊）；<br/>③ 等巨大蜈蚣頭部游至懸崖邊緣準備折返前，朝向懸崖外側射出一發火箭引爆，整條百足就會被頭部拖著一起墜崖瞬間蒸發！",
+    weaponJump:"刺魟M1"
+  },
+  {
+    cat:"全自動掛機",
+    badge:"睡覺刷甲神招",
+    title:"M47「爆破刺針GR＋3 狂野利維坦」連發放置掛機流",
+    jp:"M47 ブラストホールスピアGR＋リヴァイアサン放置",
+    stage:"INF / ARMAGEDDON M47「進化狂亂」",
+    setup:"主控：劍兵 (EDF5) GR隊持『爆破刺針GR-MS』（無 GR 可改用日本刀／徒手等連打前進格鬥技，或退守起點樓梯）；副角 3 人：全員裝備『狂野利維坦』（INF 未取得前可用『天空烏龜』炸飛蟻群替代）。",
+    steps:"① 因副角使用狂野利維坦<strong>完全不會自爆</strong>，且主控需持續向敵陣移動以免遠處停止不動的金蟻超出副角鎖定範圍；<br/>② 使用連發手把連打攻擊鍵時，『爆破刺針GR』每下三段突進都會帶周圍震波，衝穿蟻群墜落復活後會自動掉頭回場中央繼續震波清殘兵；<br/>③ <strong>無連發手把版本：</strong>開局直接退回起點後方樓梯向下走進死角躲藏（或往前跨到不會崩塌的安全平台讓視線無遮蔽），同樣能全自動放著給 3 位副角炸完整關！",
+    weaponJump:"爆破刺針GR",
+    teamJump:"t_m47_afk"
+  },
+  {
+    cat:"卡點無傷",
+    badge:"官方偷懶掩體",
+    title:"DLC3／DLC6「立體停車場 1F 柱外側」無傷擋瓦拉克火焰",
+    jp:"立体駐車場1F 柱外側・ヴァラク炎完全遮断安置",
+    stage:"INF / ARMAGEDDON DLC3「魔獸群」・DLC6",
+    setup:"2 名高火力定點輸出角裝備『靈犀刀刃斬擊』（無靈犀可用『火神砲計畫』）配『老虎金屬手套 LV4』＋1 名撿人機動角裝備『狂虎』（空中入魂一閃跑圖）。",
+    steps:"① 以開場面向為北，衝往地圖西側的「立體停車場 1F」樓梯下方（南東側停車場亦同），緊貼樓梯南西側柱子的南側外側（靠近地圖邊緣柵欄）；<br/>② 此處有神奇地形判定能直接擋住瓦拉克絕大多數致命火焰噴吐，且巨大怪獸 AI 通常不會走到地圖極邊緣踏擊；<br/>③ 站在定點用靈犀刀刃斬擊或火神砲輕鬆融化第一隻瓦拉克，若見火焰切柱側、見爆走靠外圍，接著用狂虎空中飛躍撿齊 5 名隊員與武器箱，再用 SP 大絕收掉殘餘目標即可！",
+    weaponJump:"靈犀刀刃斬擊"
+  },
+  {
+    cat:"卡點無傷",
+    badge:"隔山壁秒殺",
+    title:"M18／M44「洞窟龜縮＋法老穿牆龍捲風」零風險清場",
+    jp:"洞窟籠城＆壁貫通竜巻ハメ",
+    stage:"INF M18「注意頭頂」・M44「你也能看見的守護之星」",
+    setup:"法老姊妹（多帶 1～2 隻更快，配海豚頭冠縮短龍捲冷卻）＋副角可補『狂野利維坦』或『精靈甲蟲Q』。",
+    steps:"① <strong>M18 草原蜂群：</strong>開局所有 150 隻黃蜂都是待機狀態！先放心救完所有隊員後，從起點往右前方直走進高台（小地圖棕色區）洞窟內部，站洞口面對蜂群集合點；<br/>② 法老姊妹的副攻擊「三道龍捲風」擁有<strong>穿牆／穿透山壁與無敵起手</strong>特性，直接躲在洞窟安全區內無腦連按就能隔山壁把蜂群捲成碎片；<br/>③ <strong>M44 洞窟關：</strong>第 2～4 波大房間入口樓梯轉角下方常卡死大批蜘蛛與綠蟻，法老直接在上層平台隔著地板撒龍捲風，或朝牆面丟會繞地形的精靈甲蟲／突擊甲蟲即可零傷無雙。",
+    weaponJump:"突擊甲蟲"
+  },
+  {
+    cat:"卡點無傷",
+    badge:"牆角盲點神位",
+    title:"M33「獅身像脇腹盲點」＆ M59「L 字高台牆角＋藍眼蟻坦傷」",
+    jp:"スフィンクス安置＆M59外周L字段差・味方ギサンダー活用",
+    stage:"INF M33「紅色惡魔」・HARDEST / INF M59「光」",
+    setup:"長射程狙擊武器（如萊桑德F／鄧克爾／零式雷射步槍）或自動追蹤武器（FORK-2B／精靈甲蟲）。",
+    steps:"① <strong>M33 刷 30~37 池角色：</strong>全部紅敵人開局待機且數量極少，只要背緊貼地圖中央「獅身像側面脇腹」站立，絕大多數紅蜂／紅無人機光束都會被建築擋下，慢慢用長程武器逐隻釣出來狙擊毫無壓力；<br/>② <strong>M59 未開 INF 提前刷 LV4：</strong>前兩波緊貼外圍高台無數「L 字型階梯凹槽」背靠牆角即可無效化大半母艦與紅無人機火力；第 3 波登場的藍眼巨蟻會變友軍（免疫玩家誤傷！）替你吸光全部仇恨，只需在外圍崖上安全補狙赫克托爾與巨獸即可。",
+    weaponJump:"萊桑德F"
+  },
+  {
+    cat:"SP永動機",
+    badge:"5秒滿大絕",
+    title:"『自殘大絕流』挨打％數進位速充必殺技黑科技",
+    jp:"自傷SP稼ぎ戦術（ライノサラス・コート／グリズリー・ナックル）",
+    stage:"全高難度關卡／極限速殺 BOSS",
+    setup:"裝備『犀牛大衣』（LV4 挨打回 SP 特大 0.25）或『灰熊指虎』（全 LV 挨打回 SP 特大 0.25）＋多段低自傷爆炸武器（大流士 I/III 火球火牆、熱腳 Scatter 附 67% 減傷護盾、或榴彈發射器 UMAD）。",
+    steps:"① <strong>底層原理：</strong>挨打回 SP 取決於「單次自傷佔最大血量％ × 配件倍率」，且<strong>小數第 3 位內有餘數就直接無條件進位成整數</strong>！<br/>② 用『熱腳 Scatter』（帶 67% 盾減傷防爆死）或『大流士』（地上燃燒火牆多段跳傷）原地往腳邊轟炸自己，短短幾秒就能把必殺條灌到 100%，接著立刻切出神之法則、精靈崩落或維京增傷轟炸全場！<br/>③ <strong>注意門檻：</strong>若角色血量高達數十萬導致自傷低於計算下限會變成 0pt，且最後炸到倒地的那一擊不會加 SP。",
+    weaponJump:"大流士I"
+  },
+  {
+    cat:"穿牆白嫖",
+    badge:"零自爆穿盾",
+    title:"DLC7「窄巷龍捲封口＋精靈甲蟲 Q」＆ DLC1「月台柵欄死角」",
+    jp:"路地裏封鎖ハメ＆DLC1ホーム階段裏安置",
+    stage:"ARMAGEDDON DLC7・DLC1",
+    setup:"2 名高機動角拿『精靈甲蟲Q』（搭綠色虎鯨項鍊殺敵幫副角回 30% SP）＋1 名法老（或另 2 名拿『新精靈甲蟲』輪切）＋1 名維京配『雄獅・計畫E』。",
+    steps:"① <strong>DLC7 窄巷套路：</strong>找一條呈「ㄈ / ㄇ / ㄩ」字型（最差也要「＝」雙開口）的小巷躲進去，法老持續在巷口施放三道龍捲風把衝進來的巨蟻／無畏艦／士兵堵死在門外；<br/>② 隊友完全不用露頭，對著天空或牆壁輪流狂丟「穿牆、穿護盾兵屏障、自動多重鎖定、且零自爆」的『精靈甲蟲Q』與『新精靈甲蟲』就能無腦融化敵海；<br/>③ <strong>DLC1 半放置：</strong>打破起點後方月台樓梯柵欄鑽進樓梯內死角（若上方棚頂被炸壞則退到橋墩後方殘餘玻璃窗背面）即可安全收工。",
+    weaponJump:"精靈甲蟲Q",
+    teamJump:"t_dlc_kite"
+  },
+  {
+    cat:"BOSS逃課",
+    badge:"跳階段＆騎蟻啃龍",
+    title:"斯巴達「毒壺連環陣」逼 DLC11 魔王自殘跳階段＋獵行兵騎巨蟻反啃",
+    jp:"スパルタ毒壺ハメ＆プロールライダー騎乗ヴァラク噛み殺し",
+    stage:"ARMAGEDDON DLC9・DLC11",
+    setup:"斯巴達弟兄（海豚頭冠／海龜鎧甲 LV4）＋獵行兵 (EDF:IR)（新型獵豹釘鞋 LV4＋爆破刺針ST改）＋2 位法老（新型海龜鎧甲 LV4）。",
+    steps:"① <strong>DLC11 魔王連環毒壺：</strong>在末日終極戰中讓斯巴達不斷於魔王與龍蟲必經路線鋪設「劇毒壺陷阱」，超大型 BOSS 自己撞上毒壺海會連續判定扣血，常能直接逼出下一階段血線甚至讓龍蟲提前鑽地跳階段！<br/>② <strong>DLC9 獵行兵騎蟻硬咬雙瓦拉克：</strong>面對 99 萬血也能秒融的末日雙瓦拉克，獵行兵開必殺召喚獨立血條的『G-L.I.A.R. 機械巨蟻』直接衝臉撕咬瓦拉克，在法老 3 連時停掩護下一口氣把兩隻瓦拉克一起帶走！",
+    teamJump:"t_dlc_9_11"
+  },
+  {
+    cat:"超音速位移",
+    badge:"1秒橫跨全圖",
+    title:"狂虎「入魂一閃」取消超音速飛行＆爆破刺針 GR 慣性噴射",
+    jp:"狂虎・入魂一閃キャンセル＆スピアGRブースト慣性飛行",
+    stage:"全廣大地圖／DLC3 救人／DLC8 趕路",
+    setup:"方案 A：任意擁有飛行（如噴射飛行兵 IR）、鋼索（獵行兵）或天際躍進（女僕／貝法娜／男爵）的角色裝備 DLC 格鬥武器『狂虎』。<br/>方案 B：劍兵 (EDF5) 或 GR 隊樣式裝備『爆破刺針GR』＋袋鼠涼鞋。",
+    steps:"① <strong>狂虎超音速位移：</strong>跳躍至空中按中立攻擊施放「入魂一閃」，在角色高速往前居合衝刺的<strong>瞬間</strong>立刻按下能力鍵（飛行／鋼索／天際躍進）取消動作，即可繼承極端誇張的水平慣性飛越整張地圖！<br/>② <strong>劍兵 GR 慣性飛天：</strong>持『爆破刺針GR』向前突進的瞬間立刻按下「推進器跳躍」並連續推進，高速衝擊配合袋鼠涼鞋低重力可瞬間脫離所有蟲海包圍圈（切勿帶這招在窄巷亂飛，會直接飛出界外或撞牆）。",
+    weaponJump:"狂虎"
+  }
 ];
 
 // ==================== STATE & HELPERS ====================
 let state = {
   tab: "overview",
+  tipsSubTab: "weapon-farm",
   bGroup: "all",
   bTier: "all",
   bCat: "all",
@@ -1640,14 +2117,27 @@ const TAB_LABELS = {
   teams: "推薦組合",
   tips: "刷關＆小技巧"
 };
+const TIPS_SUBTAB_LABELS = {
+  "weapon-farm": "刷武器",
+  "armor-farm": "刷裝甲",
+  "mechanics": "實戰必學小技巧＆隱藏機制",
+  "cheese": "卑鄙戰術"
+};
 let navHistory = [];
 let currentModalBid = null;
 
 function captureSnapshot() {
   const modalBrother = currentModalBid ? BROTHERS.find(x => x.id === currentModalBid) : null;
+  let label = TAB_LABELS[state.tab] || "上一頁";
+  if (modalBrother) {
+    label = modalBrother.zh;
+  } else if (state.tab === "tips") {
+    label = `刷關＆小技巧・${TIPS_SUBTAB_LABELS[state.tipsSubTab] || ""}`;
+  }
   return {
     tab: state.tab,
-    label: modalBrother ? modalBrother.zh : (TAB_LABELS[state.tab] || "上一頁"),
+    tipsSubTab: state.tipsSubTab,
+    label,
     scrollY: window.scrollY || 0,
     modalBid: currentModalBid,
     bGroup: state.bGroup,
@@ -1666,7 +2156,7 @@ function captureSnapshot() {
 
 function pushNavHistory(snap) {
   const last = navHistory[navHistory.length - 1];
-  if (last && last.tab === snap.tab && last.modalBid === snap.modalBid && last.wQuery === snap.wQuery && last.aQuery === snap.aQuery && last.bQuery === snap.bQuery) {
+  if (last && last.tab === snap.tab && last.tipsSubTab === snap.tipsSubTab && last.modalBid === snap.modalBid && last.wQuery === snap.wQuery && last.aQuery === snap.aQuery && last.bQuery === snap.bQuery) {
     last.scrollY = snap.scrollY;
     updateBackButtons();
     return;
@@ -1717,6 +2207,61 @@ function syncFilterInputsFromState() {
   document.querySelectorAll(".a-cat").forEach(b => b.classList.toggle("active", b.dataset.ac === state.aCat));
 }
 
+const HAS_NATIVE_FOCUSGROUP = Object.hasOwn(HTMLElement.prototype, "focusGroup");
+
+function switchTipsSubTab(subTabId, opts = {}) {
+  if (!TIPS_SUBTAB_LABELS[subTabId]) subTabId = "weapon-farm";
+  state.tipsSubTab = subTabId;
+  const tabs = document.querySelectorAll('#tipsSubNav [role="tab"]');
+  tabs.forEach(btn => {
+    const isSelected = btn.dataset.subtab === subTabId;
+    btn.setAttribute("aria-selected", String(isSelected));
+    btn.toggleAttribute("focusgroupstart", isSelected);
+    if (!HAS_NATIVE_FOCUSGROUP) {
+      btn.tabIndex = isSelected ? 0 : -1;
+    }
+    if (isSelected) {
+      if (opts.focusTab) {
+        try { btn.focus({ preventScroll: Boolean(opts.silentScroll) }); } catch (e) { btn.focus(); }
+      }
+      if (!opts.silentScroll && btn.scrollIntoView) {
+        try { btn.scrollIntoView({ block: "nearest", inline: "nearest", container: "nearest" }); } catch (e) {
+          try { btn.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e2) {}
+        }
+      }
+    }
+  });
+  document.querySelectorAll('#tipsPanels [role="tabpanel"]').forEach(panel => {
+    const isActive = panel.dataset.subtab === subTabId;
+    if (isActive) {
+      panel.removeAttribute("hidden");
+      panel.hidden = false;
+      const hasFocusable = panel.querySelector("a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])");
+      if (hasFocusable) panel.removeAttribute("tabindex");
+      else panel.tabIndex = 0;
+    } else {
+      panel.setAttribute("hidden", "until-found");
+      panel.removeAttribute("tabindex");
+    }
+  });
+}
+
+function jumpToTipsSubTab(subTabId) {
+  if (state.tab !== "tips" || state.tipsSubTab !== subTabId || currentModalBid) {
+    pushNavHistory(captureSnapshot());
+  }
+  if (currentModalBid) closeModal({ silent: true });
+  switchTab("tips", { skipHistory: true });
+  switchTipsSubTab(subTabId);
+}
+
+function jumpToTeam(tid) {
+  pushNavHistory(captureSnapshot());
+  if (currentModalBid) closeModal({ silent: true });
+  switchTab("teams", { skipHistory: true });
+  loadTeamToBuilder(tid);
+}
+
 function switchTab(tabId, opts = {}) {
   if (!opts.skipHistory && (tabId !== state.tab || currentModalBid)) {
     pushNavHistory(captureSnapshot());
@@ -1763,11 +2308,13 @@ function goBack() {
   state.wQuery = prev.wQuery;
   state.aCat = prev.aCat;
   state.aQuery = prev.aQuery;
+  state.tipsSubTab = prev.tipsSubTab || "weapon-farm";
 
   syncFilterInputsFromState();
   renderBrothers();
   renderWeapons();
   renderAccessories();
+  switchTipsSubTab(state.tipsSubTab, { silentScroll: true });
 
   switchTab(prev.tab, { skipHistory: true, restoreScrollY: prev.scrollY, instantScroll: true });
   if (prev.modalBid) {
@@ -2450,29 +2997,95 @@ function addToSquadFromModal(bid) {
 }
 
 // ==================== RENDER FARMING & TIPS + ARMOR CALCULATOR ====================
+function renderActionLinks(item) {
+  const btns = [];
+  if (item.weaponJump) {
+    btns.push(`<button type="button" onclick="jumpToWeapon('${esc(item.weaponJump)}')" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--link)] hover:border-[var(--primary)] transition">查看武器：${esc(item.weaponJump)} →</button>`);
+  }
+  if (item.teamJump) {
+    btns.push(`<button type="button" onclick="jumpToTeam('${esc(item.teamJump)}')" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--primary)] hover:border-[var(--primary)] transition">載入推薦隊伍至模擬器 →</button>`);
+  }
+  return btns.length ? `<div class="flex flex-wrap gap-2 pt-2 border-t border-[var(--card-border)]">${btns.join("")}</div>` : "";
+}
+
 function renderFarmingAndTips() {
-  document.getElementById("farmingGrid").innerHTML = FARMING_STAGES.map(f => `
-    <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 shadow-sm">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <h3 class="text-sm font-bold text-[var(--primary)]">${esc(f.stage)}</h3>
-          <div class="text-xs text-[var(--muted-foreground)]">${esc(f.jp)}</div>
+  document.getElementById("cntWeaponFarm").textContent = `(${WEAPON_FARMING_STAGES.length})`;
+  document.getElementById("cntArmorFarm").textContent = `(${ARMOR_FARMING_STAGES.length})`;
+  document.getElementById("cntMechanics").textContent = `(${TIPS.length})`;
+  document.getElementById("cntCheese").textContent = `(${CHEESE_TACTICS.length})`;
+
+  document.getElementById("weaponFarmingGrid").innerHTML = WEAPON_FARMING_STAGES.map(f => `
+    <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 shadow-sm flex flex-col justify-between">
+      <div class="space-y-2">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-[var(--primary)]">${esc(f.stage)}</h3>
+            <div class="text-xs text-[var(--muted-foreground)]">${esc(f.jp)}</div>
+          </div>
+          <span class="px-2 py-0.5 text-xs rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-mono shrink-0">${esc(f.tag)}</span>
         </div>
-        <span class="px-2 py-0.5 text-xs rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-mono shrink-0">${esc(f.bVal)}</span>
+        <div class="text-xs font-semibold">目標：${esc(f.goal)}</div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(f.tip)}</p>
       </div>
-      <div class="text-xs font-semibold">目標：${esc(f.goal)}</div>
-      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(f.tip)}</p>
+      ${renderActionLinks(f)}
+    </article>
+  `).join("");
+
+  document.getElementById("poolFarmingBody").innerHTML = POOL_FARMING_ROWS.map(r => `
+    <tr class="hover:bg-[var(--background)] align-top">
+      <th scope="row" class="py-2.5 px-2.5 font-bold text-[var(--primary)] whitespace-nowrap text-left">${esc(r.range)}</th>
+      <td class="py-2.5 px-2.5 font-semibold whitespace-nowrap">${esc(r.rec)}</td>
+      <td class="py-2.5 px-2.5 text-[var(--foreground)] leading-relaxed">${esc(r.pool)}</td>
+      <td class="py-2.5 px-2.5 text-[var(--muted-foreground)] leading-relaxed">${esc(r.note)}</td>
+    </tr>
+  `).join("");
+
+  document.getElementById("armorFarmingGrid").innerHTML = ARMOR_FARMING_STAGES.map(f => `
+    <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 shadow-sm flex flex-col justify-between">
+      <div class="space-y-2">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-[var(--primary)]">${esc(f.stage)}</h3>
+            <div class="text-xs text-[var(--muted-foreground)]">${esc(f.jp)}</div>
+          </div>
+          <span class="px-2 py-0.5 text-xs rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-mono shrink-0">${esc(f.bVal)}</span>
+        </div>
+        <div class="text-xs font-semibold">目標：${esc(f.goal)}</div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(f.tip)}</p>
+      </div>
+      ${renderActionLinks(f)}
     </article>
   `).join("");
 
   document.getElementById("tipsGrid").innerHTML = TIPS.map(t => `
     <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5 shadow-sm">
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 flex-wrap">
         <span class="px-2 py-0.5 text-xs font-semibold rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">${esc(t.cat)}</span>
         <h3 class="text-sm font-bold">${esc(t.title)}</h3>
       </div>
       <div class="text-xs text-[var(--muted-foreground)]">${esc(t.jp)}</div>
       <p class="text-xs text-[var(--foreground)] leading-relaxed pt-1">${t.body}</p>
+    </article>
+  `).join("");
+
+  document.getElementById("cheeseGrid").innerHTML = CHEESE_TACTICS.map(c => `
+    <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5 shadow-sm flex flex-col justify-between">
+      <div class="space-y-2.5">
+        <div class="space-y-1">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="px-2 py-0.5 text-xs font-bold rounded border tier-A">${esc(c.cat)}</span>
+            <span class="px-2 py-0.5 text-xs font-semibold rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">${esc(c.badge)}</span>
+            <span class="text-xs text-[var(--muted-foreground)] font-mono ml-auto">${esc(c.stage)}</span>
+          </div>
+          <h3 class="text-sm sm:text-base font-bold text-[var(--foreground)] pt-0.5">${esc(c.title)}</h3>
+          <div class="text-xs text-[var(--muted-foreground)]">${esc(c.jp)}</div>
+        </div>
+        <div class="rounded-lg bg-[var(--background)] border border-[var(--card-border)] p-2.5 text-xs leading-relaxed">
+          <strong class="text-[var(--primary)]">配裝準備：</strong>${c.setup}
+        </div>
+        <div class="text-xs text-[var(--foreground)] leading-relaxed">${c.steps}</div>
+      </div>
+      ${renderActionLinks(c)}
     </article>
   `).join("");
 }
@@ -2531,9 +3144,34 @@ function runGlobalSearch(q) {
       hits.push({type:"配件", title:`${a.zh} (${a.jp})`, sub:`${a.cat}配件｜${a.bestFor}`, action:`clearSearch(); jumpToAcc('${esc(a.zh)}')`});
     }
   });
+  WEAPON_FARMING_STAGES.forEach(f => {
+    if (`刷武器 ${f.stage} ${f.jp} ${f.goal} ${f.tag} ${f.tip}`.toLowerCase().includes(term)) {
+      hits.push({type:"刷武器", title:f.stage, sub:`${f.tag}｜${f.goal}`, action:`clearSearch(); jumpToTipsSubTab('weapon-farm')`});
+    }
+  });
+  POOL_FARMING_ROWS.forEach(r => {
+    if (`刷武器 縮小池 ${r.range} ${r.rec} ${r.pool} ${r.note}`.toLowerCase().includes(term)) {
+      hits.push({type:"縮小池", title:`${r.range}｜${r.rec}`, sub:r.pool, action:`clearSearch(); jumpToTipsSubTab('weapon-farm')`});
+    }
+  });
+  ARMOR_FARMING_STAGES.forEach(f => {
+    if (`刷裝甲 刷甲 ${f.stage} ${f.jp} ${f.goal} ${f.bVal} ${f.tip}`.toLowerCase().includes(term)) {
+      hits.push({type:"刷裝甲", title:f.stage, sub:`${f.bVal}｜${f.goal}`, action:`clearSearch(); jumpToTipsSubTab('armor-farm')`});
+    }
+  });
+  TIPS.forEach(t => {
+    if (`小技巧 隱藏機制 ${t.cat} ${t.title} ${t.jp} ${t.body}`.toLowerCase().includes(term)) {
+      hits.push({type:"小技巧", title:t.title, sub:`${t.cat}｜${t.jp}`, action:`clearSearch(); jumpToTipsSubTab('mechanics')`});
+    }
+  });
+  CHEESE_TACTICS.forEach(c => {
+    if (`卑鄙戰術 逃課 卡點 ${c.cat} ${c.badge} ${c.title} ${c.jp} ${c.stage} ${c.setup} ${c.steps}`.toLowerCase().includes(term)) {
+      hits.push({type:"卑鄙戰術", title:c.title, sub:`${c.cat}｜${c.stage}`, action:`clearSearch(); jumpToTipsSubTab('cheese')`});
+    }
+  });
 
   document.getElementById("globalSearchCount").textContent = hits.length;
-  document.getElementById("globalSearchResults").innerHTML = hits.slice(0, 18).map(h => `
+  document.getElementById("globalSearchResults").innerHTML = hits.slice(0, 24).map(h => `
     <button onclick="${h.action}" class="text-left p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition">
       <div class="flex items-center gap-1.5">
         <span class="px-1.5 py-0.5 text-xs rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] shrink-0">${esc(h.type)}</span>
@@ -2600,6 +3238,48 @@ document.addEventListener("DOMContentLoaded", () => {
   // Nav tabs
   document.querySelectorAll("#mainNav .tab-btn").forEach(btn => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  // Tips sub-tabs (selection-follows-focus + beforematch find-in-page support)
+  const tipsSubTabs = Array.from(document.querySelectorAll('#tipsSubNav [role="tab"]'));
+  const subNav = document.getElementById("tipsSubNav");
+  tipsSubTabs.forEach(btn => {
+    btn.addEventListener("click", () => switchTipsSubTab(btn.dataset.subtab));
+  });
+  if (HAS_NATIVE_FOCUSGROUP) {
+    tipsSubTabs.forEach(btn => {
+      btn.addEventListener("focus", () => switchTipsSubTab(btn.dataset.subtab));
+    });
+    if (subNav) {
+      subNav.addEventListener("keydown", e => {
+        if (e.key !== "Home" && e.key !== "End") return;
+        const idx = tipsSubTabs.indexOf(document.activeElement);
+        if (idx === -1) return;
+        e.preventDefault();
+        const nextIdx = e.key === "Home" ? 0 : tipsSubTabs.length - 1;
+        switchTipsSubTab(tipsSubTabs[nextIdx].dataset.subtab, { focusTab: true });
+      });
+    }
+  } else if (subNav) {
+    subNav.addEventListener("keydown", e => {
+      const idx = tipsSubTabs.indexOf(document.activeElement);
+      if (idx === -1) return;
+      let nextIdx = -1;
+      if (e.key === "ArrowRight") nextIdx = (idx + 1) % tipsSubTabs.length;
+      else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tipsSubTabs.length) % tipsSubTabs.length;
+      else if (e.key === "Home") nextIdx = 0;
+      else if (e.key === "End") nextIdx = tipsSubTabs.length - 1;
+      if (nextIdx !== -1) {
+        e.preventDefault();
+        switchTipsSubTab(tipsSubTabs[nextIdx].dataset.subtab, { focusTab: true });
+      }
+    });
+  }
+  document.querySelectorAll('#tipsPanels [role="tabpanel"]').forEach(panel => {
+    panel.addEventListener("beforematch", () => {
+      if (state.tab !== "tips") switchTab("tips", { skipHistory: true });
+      switchTipsSubTab(panel.dataset.subtab, { silentScroll: true });
+    });
   });
 
   // Global search
@@ -2673,6 +3353,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderTeams();
   renderSquadBuilder();
   renderFarmingAndTips();
+  switchTipsSubTab(state.tipsSubTab, { silentScroll: true });
   updateArmorCalc();
   updateBackButtons();
 });
