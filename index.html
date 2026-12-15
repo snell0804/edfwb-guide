@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>數位方塊地球防衛軍 EDFWB 中日文對照完全攻略資料庫</title>
-  <meta name="description" content="圓滾滾地球變四方！？數位方塊地球防衛軍 (EDFWB) 中日文對照完全攻略：80名角色圖鑑、91系列455把武器（含LV4低難度刷關）、20系配件、推薦隊伍、刷裝甲計算機。" />
+  <meta name="description" content="圓滾滾地球變四方！？數位方塊地球防衛軍 (EDFWB) 中日文對照完全攻略：80名角色圖鑑、91系列455把武器（含DPS與LV4低難度刷關）、20系配件、推薦隊伍、刷裝甲計算機與精選YouTube／Bilibili影片攻略。" />
   <meta property="og:title" content="數位方塊地球防衛軍 EDFWB 中日文對照完全攻略網" />
-  <meta property="og:description" content="80位角色、455把武器（含LV4低難度取得關卡）、20系配件、配隊模擬器與刷關小技巧完整中日文對照攻略。" />
+  <meta property="og:description" content="80位角色、455把武器（含DPS與LV4低難度取得關卡）、20系配件、配隊模擬器、刷關小技巧與YouTube／Bilibili精選影片攻略。" />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='30' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='18' fill='white'%3EEDF%3C/text%3E%3Ctext x='32' y='50' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='18' fill='%23fde047'%3EWB%3C/text%3E%3C/svg%3E" />
   <script>
@@ -155,6 +155,95 @@
     .modal-backdrop { background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(3px); }
     details summary { list-style: none; cursor: pointer; }
     details summary::-webkit-details-marker { display: none; }
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      flex-wrap: balance;
+      gap: 0.375rem;
+    }
+    .filter-pills .pill-btn {
+      min-block-size: 32px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .plat-yt {
+      background: color-mix(in srgb, var(--error) 12%, transparent);
+      color: #b91c1c;
+      border-color: color-mix(in srgb, var(--error) 38%, transparent);
+    }
+    .plat-bili {
+      background: color-mix(in srgb, var(--chart-1) 12%, transparent);
+      color: #0369a1;
+      border-color: color-mix(in srgb, var(--chart-1) 38%, transparent);
+    }
+    :root[data-theme="dark"] .plat-yt {
+      background: color-mix(in srgb, var(--error) 16%, transparent);
+      color: #fca5a5;
+    }
+    :root[data-theme="dark"] .plat-bili {
+      background: color-mix(in srgb, var(--chart-1) 16%, transparent);
+      color: #7dd3fc;
+    }
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+      gap: 0.875rem;
+    }
+    .video-card {
+      position: relative;
+      display: grid;
+      grid-template-rows: auto 1fr auto auto;
+      row-gap: 0.625rem;
+    }
+    @supports (grid-template-rows: subgrid) {
+      .video-card {
+        grid-row: span 4;
+        grid-template-rows: subgrid;
+      }
+    }
+    .video-card a.video-card-link {
+      color: var(--foreground);
+      text-decoration: none;
+    }
+    .video-card a.video-card-link::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+    }
+    .video-card a.video-card-link:focus-visible {
+      outline: none;
+    }
+    .video-card:has(a.video-card-link:focus-visible) {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+      border-color: var(--primary);
+    }
+    .video-card:has(a.video-card-link:hover) {
+      border-color: var(--primary);
+    }
+    .video-card:has(a.video-card-link:hover) a.video-card-link {
+      color: var(--link);
+    }
+    .video-card :is(a:not(.video-card-link), button) {
+      position: relative;
+      z-index: 1;
+    }
+    .video-card-highlight {
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 28%, transparent);
+    }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -193,7 +282,7 @@
             <input
               id="globalSearch"
               type="text"
-              placeholder="全站即時搜尋（角色、武器、配件、刷關、卑鄙戰術）..."
+              placeholder="全站即時搜尋（角色、武器、配件、刷關、影片攻略）..."
               class="w-full px-3 py-2 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]"
             />
             <button id="clearGlobalSearch" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] px-1" title="清除">✕</button>
@@ -219,6 +308,7 @@
         <button data-tab="accessories" class="tab-btn shrink-0 px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] transition">配件圖鑑 <span class="opacity-75" id="cntAcc"></span></button>
         <button data-tab="teams" class="tab-btn shrink-0 px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] transition">推薦組合＆編隊器</button>
         <button data-tab="tips" class="tab-btn shrink-0 px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] transition">刷關＆小技巧</button>
+        <button data-tab="videos" class="tab-btn shrink-0 px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] transition">影片攻略 <span class="opacity-75" id="cntVideos"></span></button>
       </nav>
     </div>
   </header>
@@ -325,6 +415,26 @@
             <button onclick="switchTab('accessories')" class="text-xs text-[var(--link)] hover:underline">前往配件圖鑑 →</button>
           </div>
           <div id="overviewTopAcc" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Video Guides Quick Entry -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <h3 class="text-sm font-bold flex items-center gap-2">
+            <span class="px-1.5 py-0.5 text-xs rounded border plat-yt">YT</span>
+            <span class="px-1.5 py-0.5 text-xs rounded border plat-bili">B站</span>
+            <span>精選影片攻略連結區（YouTube / Bilibili）</span>
+          </h3>
+          <p class="text-xs text-[var(--muted-foreground)]">收錄 28 部實測驗證的初代 EDFWB 攻略影片：3 分鐘 M46 速刷、M47 24 小時放置、DLC8 一發推百足、B 站本篇 60 關 INF 與全角色盤點。</p>
+        </div>
+        <div class="filter-pills shrink-0">
+          <button type="button" onclick="jumpToVideos()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-95 transition">全部影片攻略 →</button>
+          <button type="button" onclick="jumpToVideos({cat:'刷武器＆刷角'})" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition">刷武器＆刷角</button>
+          <button type="button" onclick="jumpToVideos({cat:'刷裝甲＆放置'})" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition">刷裝甲＆放置</button>
+          <button type="button" onclick="jumpToVideos({cat:'卑鄙戰術＆逃課'})" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition">卑鄙戰術＆逃課</button>
+          <button type="button" onclick="jumpToVideos({platform:'yt'})" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border plat-yt hover:opacity-90 transition">YouTube 精選</button>
+          <button type="button" onclick="jumpToVideos({platform:'bili'})" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border plat-bili hover:opacity-90 transition">Bilibili 精選</button>
         </div>
       </div>
     </section>
@@ -728,15 +838,99 @@
         </div>
       </div>
 
+      <!-- Video Guides Cross-Link -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div>
+          <h3 class="text-sm font-bold">想看實戰走位與推百足／掛機示範？</h3>
+          <p class="text-[var(--muted-foreground)] mt-0.5">影片攻略區精選初代 EDFWB 的 YouTube 與 Bilibili 實戰影片，搭配上方圖文攻略食用最有效率。</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5 shrink-0">
+          <button type="button" onclick="jumpToVideos({cat:'刷武器＆刷角'})" class="px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--link)] hover:border-[var(--primary)] font-semibold transition">刷武器影片 →</button>
+          <button type="button" onclick="jumpToVideos({cat:'刷裝甲＆放置'})" class="px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--link)] hover:border-[var(--primary)] font-semibold transition">刷甲放置影片 →</button>
+          <button type="button" onclick="jumpToVideos({cat:'卑鄙戰術＆逃課'})" class="px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--link)] hover:border-[var(--primary)] font-semibold transition">卑鄙戰術影片 →</button>
+        </div>
+      </div>
+
       <!-- Reference Sources -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 text-xs">
         <h3 class="text-sm font-bold">資料整合參考來源（参考文献）</h3>
         <div class="flex flex-wrap gap-2 text-[var(--link)]">
-          <a href="https://w.atwiki.jp/edfwb/" target="_blank" rel="noopener" class="px-2.5 py-1 rounded border border-[var(--border)] hover:underline">デジボク地球防衛軍 @ wiki (atwiki)</a>
-          <a href="https://gameranbu.jp/edfwb/" target="_blank" rel="noopener" class="px-2.5 py-1 rounded border border-[var(--border)] hover:underline">ゲーム乱舞 EDFWB 攻略wiki</a>
-          <a href="https://nekoyakata.net/dejiboku-list/" target="_blank" rel="noopener" class="px-2.5 py-1 rounded border border-[var(--border)] hover:underline">雨傘ねこ ゲームの館 (nekoyakata)</a>
-          <a href="https://www.famitsu.com/news/202012/25212042.html" target="_blank" rel="noopener" class="px-2.5 py-1 rounded border border-[var(--border)] hover:underline">ファミ通.com 基本攻略與推薦編成</a>
-          <a href="https://forum.gamer.com.tw/C.php?bsn=10135&snA=498" target="_blank" rel="noopener" class="px-2.5 py-1 rounded border border-[var(--border)] hover:underline">巴哈姆特 地球防衛軍哈啦板＆高玩實戰攻略</a>
+          <a href="https://w.atwiki.jp/edfwb/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded border border-[var(--border)] hover:underline">デジボク地球防衛軍 @ wiki (atwiki)</a>
+          <a href="https://gameranbu.jp/edfwb/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded border border-[var(--border)] hover:underline">ゲーム乱舞 EDFWB 攻略wiki</a>
+          <a href="https://nekoyakata.net/dejiboku-list/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded border border-[var(--border)] hover:underline">雨傘ねこ ゲームの館 (nekoyakata)</a>
+          <a href="https://www.famitsu.com/news/202012/25212042.html" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded border border-[var(--border)] hover:underline">ファミ通.com 基本攻略與推薦編成</a>
+          <a href="https://forum.gamer.com.tw/C.php?bsn=10135&snA=498" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded border border-[var(--border)] hover:underline">巴哈姆特 地球防衛軍哈啦板＆高玩實戰攻略</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: VIDEO GUIDES ==================== -->
+    <section id="tab-videos" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">精選影片攻略連結區（YouTube・Bilibili）</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              全數精選並驗證為<strong>初代 EDFWB《數位方塊地球防衛軍 1》</strong>實戰影片（不混入 2 代），點擊標題或卡片即於新分頁前往 YouTube／Bilibili 觀看。
+            </p>
+          </div>
+          <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] shrink-0 self-start sm:self-auto">已驗證可開啟・初代限定</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <label for="vSearch" class="visually-hidden">搜尋影片標題、UP主、關卡或關鍵字</label>
+          <input
+            id="vSearch"
+            type="search"
+            placeholder="搜尋影片標題、頻道／UP主、關卡（如：DLC8、M46、M47、FireMaple、頭文字G、百足、小技巧）..."
+            class="flex-1 px-3 py-2 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]"
+          />
+          <label for="vLangFilter" class="visually-hidden">篩選影片語言</label>
+          <select id="vLangFilter" class="px-2.5 py-2 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+            <option value="all">全部語言</option>
+            <option value="zh">繁／簡中文解說</option>
+            <option value="ja">日文攻略／實測</option>
+            <option value="en">英文攻略（EDF Central 等）</option>
+          </select>
+        </div>
+
+        <div class="space-y-2 pt-1 border-t border-[var(--card-border)]">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs text-[var(--muted-foreground)] mr-1">平台：</span>
+            <div class="filter-pills" role="group" aria-label="篩選影片平台">
+              <button type="button" data-vp="all" aria-pressed="true" class="pill-btn v-plat active px-2.5 py-1 text-xs rounded-md border border-[var(--border)]">全部平台</button>
+              <button type="button" data-vp="yt" aria-pressed="false" class="pill-btn v-plat px-2.5 py-1 text-xs rounded-md border border-[var(--border)]">YouTube</button>
+              <button type="button" data-vp="bili" aria-pressed="false" class="pill-btn v-plat px-2.5 py-1 text-xs rounded-md border border-[var(--border)]">Bilibili (B站)</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs text-[var(--muted-foreground)] mr-1">主題：</span>
+            <div class="filter-pills" role="group" aria-label="篩選攻略主題">
+              <button type="button" data-vc="all" aria-pressed="true" class="pill-btn v-cat active px-2.5 py-1 text-xs rounded-md border border-[var(--border)]">全部主題</button>
+              <button type="button" data-vc="刷武器＆刷角" aria-pressed="false" class="pill-btn v-cat px-2.5 py-1 text-xs rounded-md border border-[var(--border)]">刷武器＆刷角</button>
+              <button type="button" data-vc="刷裝甲＆放置" aria-pressed="false" class="pill-btn v-cat px-2.5 py-1 text-xs rounded-md border border-[var(--border)]">刷裝甲＆放置</button>
+              <button type="button" data-vc="卑鄙戰術＆逃課" aria-pressed="false" class="pill-btn v-cat px-2.5 py-1 text-xs rounded-md border border-[var(--border)]">卑鄙戰術＆逃課</button>
+              <button type="button" data-vc="高難度實戰＆機制" aria-pressed="false" class="pill-btn v-cat px-2.5 py-1 text-xs rounded-md border border-[var(--border)]">高難度實戰＆機制</button>
+              <button type="button" data-vc="角色評比＆評測" aria-pressed="false" class="pill-btn v-cat px-2.5 py-1 text-xs rounded-md border border-[var(--border)]">角色評比＆評測</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] pt-1 border-t border-[var(--card-border)]" aria-live="polite">
+          <span>顯示 <strong id="vCount" class="text-[var(--foreground)]">0</strong> 部精選影片（YouTube <span id="vYtCount" class="font-semibold">0</span>・Bilibili <span id="vBiliCount" class="font-semibold">0</span>）</span>
+          <button type="button" onclick="resetVideoFilters()" class="text-[var(--link)] hover:underline">重設篩選</button>
+        </div>
+      </div>
+
+      <div id="videosGrid" class="video-grid"></div>
+
+      <!-- Platform Search Shortcuts -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 text-xs">
+        <h3 class="text-sm font-bold">延伸閱讀：前往平台查看更多初代攻略關鍵字</h3>
+        <div class="flex flex-wrap gap-2">
+          <a href="https://www.youtube.com/results?search_query=%E3%83%87%E3%82%B8%E3%83%9C%E3%82%AF%E5%9C%B0%E7%90%83%E9%98%B2%E8%A1%9B%E8%BB%8D+%E7%A8%BC%E3%81%8E" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] text-[var(--link)] hover:border-[var(--primary)] hover:underline">YouTube 搜尋：デジボク地球防衛軍 稼ぎ ↗</a>
+          <a href="https://www.youtube.com/results?search_query=%E6%95%B8%E4%BD%8D%E6%96%B9%E5%A1%8A%E5%9C%B0%E7%90%83%E9%98%B2%E8%A1%9B%E8%BB%8D" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] text-[var(--link)] hover:border-[var(--primary)] hover:underline">YouTube 搜尋：數位方塊地球防衛軍 ↗</a>
+          <a href="https://search.bilibili.com/all?keyword=%E6%95%B0%E7%A0%81%E6%96%B9%E5%9D%97%E5%9C%B0%E7%90%83%E9%98%B2%E5%8D%AB%E5%86%9B" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] text-[var(--link)] hover:border-[var(--primary)] hover:underline">Bilibili 搜尋：数码方块地球防卫军 ↗</a>
         </div>
       </div>
     </section>
@@ -2068,6 +2262,379 @@ const CHEESE_TACTICS = [
   }
 ];
 
+// ==================== DATA: VIDEO GUIDES (EDFWB 1 VERIFIED YT & BILIBILI) ====================
+const VIDEO_GUIDES = [
+  // --- 刷武器＆刷角 (5) ---
+  {
+    id:"v_yt_m46fast",
+    platform:"yt",
+    cat:"刷武器＆刷角",
+    lang:"ja",
+    url:"https://www.youtube.com/watch?v=iq6hPoJfvxI",
+    creator:"ぴろちゃん -ゲーム攻略・情報ch-",
+    origTitle:"【デジボク地球防衛軍】一回3分でできる最速レベル上げ（ブラザー集め、武器稼ぎ、アーマー稼ぎ）【EDF】",
+    zhTitle:"單場 3 分鐘最速周回：M32 過渡與 M46 刷武器／刷角／刷甲",
+    summary:"前期若還打不動 M46 可先刷 M32（文化財も守るぞEDF）累積裝備，成形後轉進 M46 單場 3 分鐘高效周回刷角、刷武器兼養甲。",
+    tags:["M46","M32","3分速刷","刷武器＆刷角"],
+    jump:{type:"tips",target:"weapon-farm",label:"刷武器攻略"}
+  },
+  {
+    id:"v_yt_naotin_farm",
+    platform:"yt",
+    cat:"刷武器＆刷角",
+    lang:"ja",
+    url:"https://www.youtube.com/watch?v=ctfS38S9zTw",
+    creator:"Naotin TV",
+    origTitle:"【デジボク地球防衛軍】超効率的な武器・ブラザー集め場所！高速周回で最強武器を集めまくれ！【naotin】",
+    zhTitle:"高效率刷武器＆弟兄姊妹高速周回熱點示範",
+    summary:"示範從 HARD 到 INFERNO 各難度的高效刷武器／救人路線，節奏簡單好上手，快速補齊強力物主武器與技能等級。",
+    tags:["INF","HARD","高效率周回","救人刷武"],
+    jump:{type:"tips",target:"weapon-farm",label:"刷武器攻略"}
+  },
+  {
+    id:"v_yt_dlc3_45s",
+    platform:"yt",
+    cat:"刷武器＆刷角",
+    lang:"ja",
+    url:"https://www.youtube.com/watch?v=kI_UNRNqcEw",
+    creator:"Chucky Ozawa",
+    origTitle:"【デジボク地球防衛軍】DLC稼ぎ！45秒撃破でオンラインヴァラクの狩り方！",
+    zhTitle:"DLC3 45 秒速殺瓦拉克！高效率刷 DLC 武器箱與角色",
+    summary:"示範追加任務包 DLC3「オンラインでも最強を目指す者たちへ」實戰速刷法，約 45 秒擊破瓦拉克順帶拿綠箱與救援角色。",
+    tags:["DLC3","45秒速刷","瓦拉克","DLC武器箱"],
+    jump:{type:"tips",target:"weapon-farm",label:"DLC 刷武器"}
+  },
+  {
+    id:"v_yt_dlc11w",
+    platform:"yt",
+    cat:"刷武器＆刷角",
+    lang:"ja",
+    url:"https://www.youtube.com/watch?v=JMFEyRD23Wo",
+    creator:"Chucky Ozawa",
+    origTitle:"【デジボク地球防衛軍】DLC武器11種紹介！特典武器の評価！",
+    zhTitle:"DLC 任務包 11 種追加武器＋特典武器實機展示與評比",
+    summary:"實機逐把開箱測試 DLC 追加武器與購入特典武器（含射程、傷害與實戰手感評比），挑選該優先刷哪把神武前必看。",
+    tags:["DLC武器","特典武器","實機展示","性能評比"],
+    jump:{type:"tab",target:"weapons",label:"武器圖鑑"}
+  },
+  {
+    id:"v_yt_en_wfarm",
+    platform:"yt",
+    cat:"刷武器＆刷角",
+    lang:"en",
+    url:"https://www.youtube.com/watch?v=aN7i2vBqZ7U",
+    creator:"Cheeser",
+    origTitle:"Earth Defense Force World Brothers - Weapon Farming Guide",
+    zhTitle:"英文版刷武器懶人教學（Weapon Farming Guide）",
+    summary:"英文攻略頻道實拍講解 EDFWB 初代刷武器與拉打走位重點，適合快速掌握任務難度與救援箱掉落規則。",
+    tags:["英文攻略","Weapon Farming","救人機制"],
+    jump:{type:"tips",target:"weapon-farm",label:"刷武器攻略"}
+  },
+  // --- 刷裝甲＆放置 (5) ---
+  {
+    id:"v_yt_m47_24h",
+    platform:"yt",
+    cat:"刷裝甲＆放置",
+    lang:"ja",
+    url:"https://www.youtube.com/watch?v=Qz0N6s01mV8",
+    creator:"ライアンR5",
+    origTitle:"【デジボク地球防衛軍】M47放置稼ぎを24時間ノンストップ完全放置する武器構成",
+    zhTitle:"M47 24 小時不間斷全自動放置刷裝甲最佳武器配置",
+    summary:"針對 M47「進化狂乱」容易卡死點改良的 24 小時完全放置配裝，讓主控與 AI 副隊穩定清光金蟻與基桑達。",
+    tags:["M47","完全放置","24小時掛機","配裝參考"],
+    jump:{type:"tips",target:"armor-farm",label:"刷裝甲攻略"}
+  },
+  {
+    id:"v_yt_780k",
+    platform:"yt",
+    cat:"刷裝甲＆放置",
+    lang:"ja",
+    url:"https://www.youtube.com/watch?v=HTTQ1pmUuLQ",
+    creator:"Chucky Ozawa",
+    origTitle:"【デジボク地球防衛軍】1回でアーマー78万上昇！アプデ後の稼ぎとは？",
+    zhTitle:"單場裝甲暴增 78 萬！更新後極限倍率刷甲實測",
+    summary:"示範版本更新與 DLC 倍率加持下的極限單場刷甲紀錄（單場 +78 萬 AP），直觀展現牽引倍率差帶來的誇張成長幅度。",
+    tags:["單場78萬","極限刷甲","DLC倍率","牽引役"],
+    jump:{type:"tips",target:"armor-farm",label:"裝甲試算機"}
+  },
+  {
+    id:"v_yt_apformula",
+    platform:"yt",
+    cat:"刷裝甲＆放置",
+    lang:"ja",
+    url:"https://www.youtube.com/watch?v=zXC9t5_hE9g",
+    creator:"さえらのゲーム",
+    origTitle:"【デジボク地球防衛軍】アーマー値の増え方を徹底検証",
+    zhTitle:"裝甲值 (AP) 成長公式徹底驗證（牽引倍率與配件加成）",
+    summary:"實測驗證高倍率牽引役、初始甲比值與海龜鎧甲等裝甲配件對結算 AP 成長的影響（例示搭配高倍牽引達 22.8 倍成長）。",
+    tags:["裝甲公式","倍率驗證","海龜鎧甲","小數捨去"],
+    jump:{type:"tips",target:"armor-farm",label:"裝甲公式"}
+  },
+  {
+    id:"v_yt_turbo_afk",
+    platform:"yt",
+    cat:"刷裝甲＆放置",
+    lang:"ja",
+    url:"https://www.youtube.com/watch?v=KbE5c6xBLr0",
+    creator:"さえらのゲーム",
+    origTitle:"【禁断の技】外出前にやれる！連コン放置でどのくらい稼げるの？1回あたりの平均時間は？最適解な装備は？などを検証！【デジボク地球防衛軍】",
+    zhTitle:"連發手把全自動掛機效率實測：單場時間與最穩配裝",
+    summary:"完整實測 Switch／PS 連發手把同時連打確定鍵與射擊鍵出門前自動掛機的單場平均耗時，並驗證最穩的掛機武裝選擇。",
+    tags:["連發手把","自動掛機","耗時實測","禁斷賺甲"],
+    jump:{type:"tips",target:"cheese",label:"M47 放置詳解"}
+  },
+  {
+    id:"v_bili_ap_sp",
+    platform:"bili",
+    cat:"刷裝甲＆放置",
+    lang:"zh-Hans",
+    url:"https://www.bilibili.com/video/BV1sf4y1j7BH/",
+    creator:"bili_96013425780",
+    origTitle:"数码方块地球防卫军 刷血兼刷大招",
+    zhTitle:"B站實測：刷血量（裝甲）兼刷大招增幅對比（2P）",
+    summary:"雙分 P 對比展示「初始血量角色」與高倍率牽引角同場刷裝甲時的 AP 暴漲幅度差異，並兼顧累積 SP 必殺槽示範。",
+    tags:["B站實測","刷血增幅","初始血角","刷大招"],
+    jump:{type:"tips",target:"armor-farm",label:"刷裝甲攻略"}
+  },
+  // --- 卑鄙戰術＆逃課 (4) ---
+  {
+    id:"v_yt_dlc8_arm",
+    platform:"yt",
+    cat:"卑鄙戰術＆逃課",
+    lang:"ja",
+    url:"https://www.youtube.com/watch?v=Oa1mZ0E-07w",
+    creator:"Gray Game Channel",
+    origTitle:"【デジボク地球防衛軍】DLC-M08 百脚龍虫 ARMAGEDDON (武器箱回収、ブラザー救出、アーマー稼ぎ)",
+    zhTitle:"末日難度 DLC8 推百足墜崖＋武器箱＆救人完整路線",
+    summary:"實機演示最高難度 ARMAGEDDON 下 DLC8「百脚龍虫」躲酸液走位、沿途摸武器箱與救人，最後定點把蜈蚣轟出場外。",
+    tags:["DLC8","ARMAGEDDON","百脚龍虫","路線示範"],
+    jump:{type:"tips",target:"cheese",label:"DLC8 推百足教學"}
+  },
+  {
+    id:"v_yt_dlc8_drop",
+    platform:"yt",
+    cat:"卑鄙戰術＆逃課",
+    lang:"ja",
+    url:"https://www.youtube.com/watch?v=CWIWUGks_nI",
+    creator:"もちぷー",
+    origTitle:"難易度アルマゲドンでムカデを地球外に落とす裏技を使ったら楽々クリアでアーマーがっぽり貰えた✨　デジボク　地球防衛軍",
+    zhTitle:"末日難度 DLC8 推蜈蚣出界裏技實戰示範",
+    summary:"無須硬拚高血量！示範在末日難度利用爆炸衝擊把百足龍蟲頭節推落地球邊界秒殺過關、穩拿大把裝甲值與高級獎勵。",
+    tags:["DLC8","推蜈蚣出界","末日逃課","裏技"],
+    jump:{type:"tips",target:"cheese",label:"卑鄙戰術詳解"}
+  },
+  {
+    id:"v_yt_tw_dlc8",
+    platform:"yt",
+    cat:"卑鄙戰術＆逃課",
+    lang:"zh-Hant",
+    url:"https://www.youtube.com/watch?v=S1a7RKdgHeE",
+    creator:"請問你哪位",
+    origTitle:"圓滾地球變四方!?數位方塊地球防衛軍(Earth defense force world brother)-DLC-8 Farming",
+    zhTitle:"繁中玩家實戰：DLC-8 推百足刷關流程（DLC-8 Farming）",
+    summary:"繁中玩家實況錄影示範 DLC8 刷關（Farming）流程與走位節奏，開局低門檻即能跟著路線拿 DLC 神武箱。",
+    tags:["繁中實戰","DLC8","Farming","推百足"],
+    jump:{type:"tips",target:"cheese",label:"DLC8 推百足教學"}
+  },
+  {
+    id:"v_yt_safespot",
+    platform:"yt",
+    cat:"卑鄙戰術＆逃課",
+    lang:"en",
+    url:"https://www.youtube.com/watch?v=5DjuiMwRaUw",
+    creator:"EDF Central",
+    origTitle:"Earth Defense Force World Brothers \"Farming From Secret Safe Spot\"",
+    zhTitle:"秘密安全點無傷卡位刷關（Secret Safe Spot）",
+    summary:"EDF Central 詳細示範地圖隱藏安全死角（Secret Safe Spot）卡位攻略，在 Inferno 難度也能低風險累積經驗與刷裝甲。",
+    tags:["Safe Spot","卡點安地","INF","EDF Central"],
+    jump:{type:"tips",target:"cheese",label:"卡點卑鄙戰術"}
+  },
+  // --- 高難度實戰＆機制 (5) ---
+  {
+    id:"v_bili_inf60",
+    platform:"bili",
+    cat:"高難度實戰＆機制",
+    lang:"zh-Hans",
+    url:"https://www.bilibili.com/video/BV12h41187jN/",
+    creator:"FireMaple",
+    origTitle:"【FireMaple出品】数码方块地球防卫军｜本篇任务｜INF难度｜初始武器种类限定",
+    zhTitle:"B站神級合集：本篇全 60 關 INFERNO 實戰通關（M1～M60 60P）",
+    summary:"超完整 60 分 P（M1～M60 逐關收錄）！打本篇 INF 卡關時直接挑對應關卡看站位、清怪順序與應對陣容即可過關。",
+    tags:["B站神合集","60P全關卡","INF本篇","逐關攻略"],
+    jump:{type:"tab",target:"teams",label:"推薦隊伍"}
+  },
+  {
+    id:"v_yt_tips10",
+    platform:"yt",
+    cat:"高難度實戰＆機制",
+    lang:"ja",
+    url:"https://www.youtube.com/watch?v=U2AAl2hOPWk",
+    creator:"さえらのゲーム",
+    origTitle:"【デジボク地球防衛軍】知ったら得する小ネタ10選の紹介！武器の強化？など【EDF】",
+    zhTitle:"必看！懂了就賺到的 10 個實用小技巧與隱藏機制（小ネタ10選）",
+    summary:"系統化整理初代 10 大容易錯過的遊戲機制與小技巧（含武器屬性、回復與 SP 運用細節），新手進軍高難度前必看。",
+    tags:["小ネタ10選","必學機制","新手必看"],
+    jump:{type:"tips",target:"mechanics",label:"實戰小技巧"}
+  },
+  {
+    id:"v_yt_tips9",
+    platform:"yt",
+    cat:"高難度實戰＆機制",
+    lang:"ja",
+    url:"https://www.youtube.com/watch?v=Fu3FYvZ_59c",
+    creator:"さえらのゲーム",
+    origTitle:"【デジボク地球防衛軍】達成度100％までやり込んで分かった小ネタ9選【初心者向け】",
+    zhTitle:"全破達成度 100% 總結 9 個實戰必學細節（含高甲吃補技巧）",
+    summary:"從達成度 100% 老手視角補充 9 個細節（如大小補箱各回 25%／50% 挑最高血角色撿最省、切角換彈與資源運用）。",
+    tags:["小ネタ9選","達成度100%","回血技巧","實戰心得"],
+    jump:{type:"tips",target:"mechanics",label:"實戰小技巧"}
+  },
+  {
+    id:"v_yt_tw_m60arm",
+    platform:"yt",
+    cat:"高難度實戰＆機制",
+    lang:"zh-Hant",
+    url:"https://www.youtube.com/watch?v=6TbekkE-rzU",
+    creator:"請問你哪位",
+    origTitle:"圓滾地球變四方!?數位方塊地球防衛軍(EDF-WB Sparta)故事60關,難度Armageddon",
+    zhTitle:"繁中實戰：本篇最終戰 M60 最高難度 ARMAGEDDON（斯巴達陣容）",
+    summary:"繁中玩家實機挑戰故事模式最終第 60 關最高難度 ARMAGEDDON，展示斯巴達弟兄配合高輸出武器硬拆終極戰場。",
+    tags:["繁中實戰","M60最終戰","ARMAGEDDON","斯巴達"],
+    jump:{type:"tab",target:"teams",label:"末日推薦陣容"}
+  },
+  {
+    id:"v_yt_dlc_arm5",
+    platform:"yt",
+    cat:"高難度實戰＆機制",
+    lang:"ja",
+    url:"https://www.youtube.com/watch?v=zd6FmigY-vo",
+    creator:"お玉【ゆっくり実況CH】",
+    origTitle:"【デジボク地球防衛軍 DLC】四百脚龍虫【ゆっくり実況】#5",
+    zhTitle:"DLC 末日難度 71 關全制霸系列：四百腳龍蟲正面激戰",
+    summary:"以「ARMAGEDDON 全 71 關徽章」為目標的慢速解說（ゆっくり実況）DLC 硬核攻略，完整示範正面迎戰百脚龍虫大陣。",
+    tags:["ゆっくり実況","ARMAGEDDON","71關徽章","DLC硬核"],
+    jump:{type:"tab",target:"teams",label:"末日推薦陣容"}
+  },
+  // --- 角色評比＆評測 (9) ---
+  {
+    id:"v_bili_grow",
+    platform:"bili",
+    cat:"角色評比＆評測",
+    lang:"zh-Hans",
+    url:"https://www.bilibili.com/video/BV18o4y1Q7WP/",
+    creator:"头文字G",
+    origTitle:"数码方块地球防卫军番外篇-角色培养篇",
+    zhTitle:"B站必看：全角色培養優先度與配隊思路總結（番外篇）",
+    summary:"頭文字G 在完成全 11 期全角色盤點後的總結番外篇，直白整理各角定位強弱、培養先後順序與開荒組隊心得。",
+    tags:["B站","頭文字G","角色培養","配隊優先度"],
+    jump:{type:"tab",target:"brothers",label:"角色圖鑑"}
+  },
+  {
+    id:"v_bili_ep7",
+    platform:"bili",
+    cat:"角色評比＆評測",
+    lang:"zh-Hans",
+    url:"https://www.bilibili.com/video/BV11B4y1N7rM/",
+    creator:"头文字G",
+    origTitle:"数码方块地球防卫军角色盘点第七期-本期屌爷大乱入？！",
+    zhTitle:"B站 S 級神角專場：法老姊妹・斯巴達弟兄・珍奶姊妹評測（第7期）",
+    summary:"聚焦多位開荒與末日核心神角（法老姊妹、斯巴達弟兄、珍奶姊妹、黃金國、騎士等），逐一演示能力與必殺技實效。",
+    tags:["B站","頭文字G","法老姊妹","斯巴達弟兄","角色盤點"],
+    jump:{type:"tab",target:"brothers",label:"S級角色圖鑑"}
+  },
+  {
+    id:"v_bili_ep8",
+    platform:"bili",
+    cat:"角色評比＆評測",
+    lang:"zh-Hans",
+    url:"https://www.bilibili.com/video/BV1Q54y1n7y8/",
+    creator:"头文字G",
+    origTitle:"数码方块地球防卫军角色盘点第八期",
+    zhTitle:"B站高機動＆補師專場：忍者・女僕・彩・咲・雙葉理保評測（第8期）",
+    summary:"實機測試高人氣忍者、女僕、雷貢、貝法娜以及 DLC 姐劍客彩／咲、特典雙葉理保／雪的能力與武器契合度。",
+    tags:["B站","頭文字G","女僕姊妹","忍者弟兄","DLC角色"],
+    jump:{type:"tab",target:"brothers",label:"角色圖鑑"}
+  },
+  {
+    id:"v_bili_ep1",
+    platform:"bili",
+    cat:"角色評比＆評測",
+    lang:"zh-Hans",
+    url:"https://www.bilibili.com/video/BV1rv411J73o/",
+    creator:"头文字G",
+    origTitle:"数码方块地球防卫军角色盘点第一期",
+    zhTitle:"B站全角色 11 期深度盤點起點（第一期：歷代傳說隊員導覽）",
+    summary:"共 11 期＋番外篇的全角色盤點首集（含 1/2 代陸戰・飛翼・空襲・機械尤琪等），搭配右側推薦即可追完 80 角實測。",
+    tags:["B站","11期全集","歷代角色","頭文字G"],
+    jump:{type:"tab",target:"brothers",label:"歷代傳說角色"}
+  },
+  {
+    id:"v_yt_tierlist",
+    platform:"yt",
+    cat:"角色評比＆評測",
+    lang:"ja",
+    url:"https://www.youtube.com/watch?v=nGXRVM2MZb8",
+    creator:"Chucky Ozawa",
+    origTitle:"【デジボク地球防衛軍】最強キャラ格付けランキング！DLCを含めたキャラ決定版",
+    zhTitle:"含 DLC 全角色最強強度排行榜決定版＆高難度配隊觀念",
+    summary:"納入全 DLC 角色的完整強度階級評比，詳解為何 ARMAGEDDON 高難度推薦雙高機動救人角搭控場角的核心理念。",
+    tags:["強度排行榜","含DLC","高難度配隊"],
+    jump:{type:"tab",target:"brothers",label:"角色圖鑑"}
+  },
+  {
+    id:"v_yt_sp_test",
+    platform:"yt",
+    cat:"角色評比＆評測",
+    lang:"ja",
+    url:"https://www.youtube.com/watch?v=WM0ooopz0_Y",
+    creator:"さえらのゲーム",
+    origTitle:"【デジボク地球防衛軍】攻撃系サポート系スペシャルの性能検証！最強のサポートスペシャルはどれか？自分強化、PT強化【EDF】",
+    zhTitle:"全攻擊＆輔助型必殺技 (SP) 倍率實測：最強增傷輔助分析",
+    summary:"實測比對各角色單體強化、全隊增傷（如維京）與攻擊型 SP 的實際傷害倍率，挑必殺工具人前一目了然。",
+    tags:["SP驗證","必殺技","輔助增傷","性能比較"],
+    jump:{type:"tab",target:"brothers",label:"角色必殺速查"}
+  },
+  {
+    id:"v_bili_vs5",
+    platform:"bili",
+    cat:"角色評比＆評測",
+    lang:"zh-Hans",
+    url:"https://www.bilibili.com/video/BV1Bh411Y7Ad/",
+    creator:"优秀弟",
+    origTitle:"数码方块地球防卫军 VS 地球防卫军5，究竟谁更优秀呢？",
+    zhTitle:"B站評測：數位方塊地球防衛軍 VS 地球防衛軍 5 系統差異對比",
+    summary:"從遊戲節奏、小隊切換機制、箱子規則與爽快度完整比較《數位方塊 EDF》與正傳《EDF5》，新手推坑／老玩家比較必看。",
+    tags:["B站評測","EDF5對比","入坑指南"],
+    jump:{type:"tab",target:"overview",label:"核心規則總覽"}
+  },
+  {
+    id:"v_bili_wtrailer",
+    platform:"bili",
+    cat:"角色評比＆評測",
+    lang:"zh-Hans",
+    url:"https://www.bilibili.com/video/BV1Tz4y1r7Ym/",
+    creator:"A9VG",
+    origTitle:"《圆滚地球变四方?! 数码方块地球防卫军》武器篇宣传视频",
+    zhTitle:"B站官方武器篇展示影片（全系列武器演出速覽）",
+    summary:"A9VG 轉載的 D3P 官方武器篇宣傳預告，快速預覽像素化歷代武器與空襲特效的爽快表現。",
+    tags:["B站","官方宣傳","武器展示"],
+    jump:{type:"tab",target:"weapons",label:"武器圖鑑"}
+  },
+  {
+    id:"v_yt_tw_review",
+    platform:"yt",
+    cat:"角色評比＆評測",
+    lang:"zh-Hant",
+    url:"https://www.youtube.com/watch?v=5-UuN5fHX_U",
+    creator:"平民遊戲工作室 | Ordinary Gaming Studio",
+    origTitle:"【數位方塊地球防衛軍】值得買嗎? | 伏Game評",
+    zhTitle:"8.4 萬觀看繁中深度評測：數位方塊地球防衛軍玩法優缺點解析",
+    summary:"高人氣繁中遊戲評測頻道實玩短評，用真實遊戲體驗拆解 4 人即時切換系統、畫面表現與推不推薦入手的關鍵原因。",
+    tags:["繁中評測","推坑必看","系統介紹"],
+    jump:{type:"tab",target:"overview",label:"遊戲總覽"}
+  }
+];
+
 // ==================== STATE & HELPERS ====================
 let state = {
   tab: "overview",
@@ -2083,6 +2650,10 @@ let state = {
   wQuery: "",
   aCat: "all",
   aQuery: "",
+  vPlatform: "all",
+  vCat: "all",
+  vLang: "all",
+  vQuery: "",
   squad: [
     {bid:"loc_pharaoh", weapon:"靈犀刀刃斬擊", acc:"黃色灰熊指虎"},
     {bid:"edf5_fe", weapon:"爆破刺針ST改", acc:"袋鼠涼鞋"},
@@ -2116,7 +2687,8 @@ const TAB_LABELS = {
   weapons: "武器圖鑑",
   accessories: "配件圖鑑",
   teams: "推薦組合",
-  tips: "刷關＆小技巧"
+  tips: "刷關＆小技巧",
+  videos: "影片攻略"
 };
 const TIPS_SUBTAB_LABELS = {
   "weapon-farm": "刷武器",
@@ -2151,13 +2723,17 @@ function captureSnapshot() {
     wSrc: state.wSrc,
     wQuery: state.wQuery,
     aCat: state.aCat,
-    aQuery: state.aQuery
+    aQuery: state.aQuery,
+    vPlatform: state.vPlatform,
+    vCat: state.vCat,
+    vLang: state.vLang,
+    vQuery: state.vQuery
   };
 }
 
 function pushNavHistory(snap) {
   const last = navHistory[navHistory.length - 1];
-  if (last && last.tab === snap.tab && last.tipsSubTab === snap.tipsSubTab && last.modalBid === snap.modalBid && last.wQuery === snap.wQuery && last.aQuery === snap.aQuery && last.bQuery === snap.bQuery) {
+  if (last && last.tab === snap.tab && last.tipsSubTab === snap.tipsSubTab && last.modalBid === snap.modalBid && last.wQuery === snap.wQuery && last.aQuery === snap.aQuery && last.bQuery === snap.bQuery && last.vPlatform === snap.vPlatform && last.vCat === snap.vCat && last.vLang === snap.vLang && last.vQuery === snap.vQuery) {
     last.scrollY = snap.scrollY;
     updateBackButtons();
     return;
@@ -2206,6 +2782,19 @@ function syncFilterInputsFromState() {
 
   document.getElementById("aSearch").value = state.aQuery;
   document.querySelectorAll(".a-cat").forEach(b => b.classList.toggle("active", b.dataset.ac === state.aCat));
+
+  document.getElementById("vSearch").value = state.vQuery;
+  document.getElementById("vLangFilter").value = state.vLang;
+  document.querySelectorAll(".v-plat").forEach(b => {
+    const on = b.dataset.vp === state.vPlatform;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+  document.querySelectorAll(".v-cat").forEach(b => {
+    const on = b.dataset.vc === state.vCat;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
 }
 
 const HAS_NATIVE_FOCUSGROUP = Object.hasOwn(HTMLElement.prototype, "focusGroup");
@@ -2309,12 +2898,17 @@ function goBack() {
   state.wQuery = prev.wQuery;
   state.aCat = prev.aCat;
   state.aQuery = prev.aQuery;
+  state.vPlatform = prev.vPlatform || "all";
+  state.vCat = prev.vCat || "all";
+  state.vLang = prev.vLang || "all";
+  state.vQuery = prev.vQuery || "";
   state.tipsSubTab = prev.tipsSubTab || "weapon-farm";
 
   syncFilterInputsFromState();
   renderBrothers();
   renderWeapons();
   renderAccessories();
+  renderVideos();
   switchTipsSubTab(state.tipsSubTab, { silentScroll: true });
 
   switchTab(prev.tab, { skipHistory: true, restoreScrollY: prev.scrollY, instantScroll: true });
@@ -2332,6 +2926,8 @@ function renderOverview() {
   document.getElementById("cntBrothers").textContent = `(${BROTHERS.length})`;
   document.getElementById("cntWeapons").textContent = `(${totalWeapons})`;
   document.getElementById("cntAcc").textContent = `(${ACCESSORIES.length})`;
+  const cntVideosEl = document.getElementById("cntVideos");
+  if (cntVideosEl) cntVideosEl.textContent = `(${VIDEO_GUIDES.length})`;
   document.getElementById("statBrothers").textContent = BROTHERS.length;
   document.getElementById("statWeapons").textContent = totalWeapons;
 
@@ -3301,6 +3897,129 @@ function updateArmorCalc() {
   `;
 }
 
+// ==================== RENDER VIDEO GUIDES & JUMPS ====================
+const VIDEO_PLAT_META = {
+  yt: { label: "YouTube", cls: "plat-yt", short: "YT" },
+  bili: { label: "Bilibili", cls: "plat-bili", short: "B站" }
+};
+const VIDEO_LANG_META = {
+  "zh-Hant": { label: "繁中", group: "zh" },
+  "zh-Hans": { label: "簡中", group: "zh" },
+  ja: { label: "日文", group: "ja" },
+  en: { label: "英文", group: "en" }
+};
+
+function videoPlatIcon(plat) {
+  if (plat === "yt") {
+    return `<svg aria-hidden="true" viewBox="0 0 24 24" class="w-3.5 h-3.5 shrink-0 fill-current"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.94C17.93 4.8 12 4.8 12 4.8s-5.93 0-7.64.45A2.75 2.75 0 0 0 2.42 7.2 28.9 28.9 0 0 0 2 12a28.9 28.9 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.94c1.71.45 7.64.45 7.64.45s5.93 0 7.64-.45a2.75 2.75 0 0 0 1.94-1.94A28.9 28.9 0 0 0 22 12a28.9 28.9 0 0 0-.42-4.81zM10 15V9l5.2 3-5.2 3z"/></svg>`;
+  }
+  return `<svg aria-hidden="true" viewBox="0 0 24 24" class="w-3.5 h-3.5 shrink-0 fill-current"><path d="M17.81 4.47 16.05 6.2H18a3 3 0 0 1 3 3v8.1a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V9.2a3 3 0 0 1 3-3h1.95L6.19 4.47a.85.85 0 0 1 1.2-1.2L10.32 6.2h3.36l2.93-2.93a.85.85 0 1 1 1.2 1.2zM8 11.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm8 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg>`;
+}
+
+function renderVideos() {
+  const q = state.vQuery.trim().toLowerCase();
+  const list = VIDEO_GUIDES.filter(v => {
+    if (state.vPlatform !== "all" && v.platform !== state.vPlatform) return false;
+    if (state.vCat !== "all" && v.cat !== state.vCat) return false;
+    const langMeta = VIDEO_LANG_META[v.lang] || { label: v.lang, group: v.lang };
+    if (state.vLang !== "all" && langMeta.group !== state.vLang) return false;
+    if (q) {
+      const platAlias = v.platform === "yt" ? "youtube yt 油管" : "bilibili bili b站 哔哩哔哩";
+      const hay = `${v.zhTitle} ${v.origTitle} ${v.creator} ${v.cat} ${v.summary} ${v.tags.join(" ")} ${langMeta.label} ${platAlias}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const ytCnt = list.filter(v => v.platform === "yt").length;
+  const biliCnt = list.filter(v => v.platform === "bili").length;
+  document.getElementById("vCount").textContent = list.length;
+  document.getElementById("vYtCount").textContent = ytCnt;
+  document.getElementById("vBiliCount").textContent = biliCnt;
+
+  const grid = document.getElementById("videosGrid");
+  if (!list.length) {
+    grid.innerHTML = `<div style="grid-column: 1 / -1;" class="text-center py-10 text-xs text-[var(--muted-foreground)] bg-[var(--card)] border border-[var(--border)] rounded-xl">找不到符合條件的攻略影片，請嘗試重設篩選或更換關鍵字。</div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(v => {
+    const plat = VIDEO_PLAT_META[v.platform] || VIDEO_PLAT_META.yt;
+    const langMeta = VIDEO_LANG_META[v.lang] || { label: v.lang, group: v.lang };
+    return `
+      <article id="video-card-${esc(v.id)}" class="video-card bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm transition">
+        <header class="space-y-2 min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-bold rounded border ${plat.cls}">${videoPlatIcon(v.platform)}<span>${esc(plat.label)}</span></span>
+            <span class="px-2 py-0.5 text-xs font-semibold rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">${esc(v.cat)}</span>
+            <span class="px-1.5 py-0.5 text-xs rounded border border-[var(--border)] text-[var(--muted-foreground)] ml-auto">${esc(langMeta.label)}</span>
+          </div>
+          <h3 class="text-sm font-bold leading-snug">
+            <a class="video-card-link" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${esc(v.zhTitle)}<span class="visually-hidden">（前往 ${esc(plat.label)} 新分頁開啟，頻道：${esc(v.creator)}）</span></a>
+          </h3>
+          <p class="text-xs text-[var(--muted-foreground)] truncate" lang="${esc(v.lang)}">${esc(v.origTitle)}</p>
+        </header>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(v.summary)}</p>
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <span class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--card-border)] font-semibold text-[var(--foreground)]">${v.platform === "bili" ? "UP主" : "頻道"}：${esc(v.creator)}</span>
+          ${v.tags.map(t => `<span class="px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--card-border)] text-[var(--muted-foreground)]">#${esc(t)}</span>`).join("")}
+        </div>
+        <footer class="pt-2 border-t border-[var(--card-border)] flex items-center justify-between gap-2 text-xs">
+          <span aria-hidden="true" class="font-semibold text-[var(--link)]">前往 ${esc(plat.label)} 觀看 ↗</span>
+          ${v.jump ? `<button type="button" onclick="handleVideoInSiteJump('${esc(v.jump.type)}','${esc(v.jump.target)}')" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] font-semibold transition">站內：${esc(v.jump.label)} →</button>` : ""}
+        </footer>
+      </article>
+    `;
+  }).join("");
+}
+
+function resetVideoFilters() {
+  state.vPlatform = "all";
+  state.vCat = "all";
+  state.vLang = "all";
+  state.vQuery = "";
+  syncFilterInputsFromState();
+  renderVideos();
+}
+
+function jumpToVideos(opts = {}) {
+  pushNavHistory(captureSnapshot());
+  if (currentModalBid) closeModal({ silent: true });
+  state.vPlatform = opts.platform || "all";
+  state.vCat = opts.cat || "all";
+  state.vLang = opts.lang || "all";
+  state.vQuery = opts.query || "";
+  syncFilterInputsFromState();
+  switchTab("videos", { skipHistory: true });
+  renderVideos();
+}
+
+function jumpToVideoById(vid) {
+  pushNavHistory(captureSnapshot());
+  if (currentModalBid) closeModal({ silent: true });
+  state.vPlatform = "all";
+  state.vCat = "all";
+  state.vLang = "all";
+  state.vQuery = "";
+  syncFilterInputsFromState();
+  switchTab("videos", { skipHistory: true, instantScroll: true });
+  renderVideos();
+  const card = document.getElementById("video-card-" + vid);
+  if (card) {
+    try { card.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { card.scrollIntoView(); }
+    card.classList.add("video-card-highlight");
+    setTimeout(() => card.classList.remove("video-card-highlight"), 2200);
+  }
+}
+
+function handleVideoInSiteJump(type, target) {
+  if (type === "tips") {
+    jumpToTipsSubTab(target);
+  } else {
+    switchTab(target);
+  }
+}
+
 // ==================== GLOBAL SEARCH & JUMPS ====================
 function runGlobalSearch(q) {
   const panel = document.getElementById("globalSearchPanel");
@@ -3358,6 +4077,17 @@ function runGlobalSearch(q) {
   CHEESE_TACTICS.forEach(c => {
     if (`卑鄙戰術 逃課 卡點 ${c.cat} ${c.badge} ${c.title} ${c.jp} ${c.stage} ${c.setup} ${c.steps}`.toLowerCase().includes(term)) {
       hits.push({type:"卑鄙戰術", title:c.title, sub:`${c.cat}｜${c.stage}`, action:`clearSearch(); jumpToTipsSubTab('cheese')`});
+    }
+  });
+  VIDEO_GUIDES.forEach(v => {
+    const platAlias = v.platform === "yt" ? "youtube yt 油管" : "bilibili bili b站 哔哩哔哩";
+    if (`影片攻略 視頻 ${platAlias} ${v.cat} ${v.zhTitle} ${v.origTitle} ${v.creator} ${v.summary} ${v.tags.join(" ")}`.toLowerCase().includes(term)) {
+      hits.push({
+        type: v.platform === "yt" ? "影片・YT" : "影片・BILI",
+        title: v.zhTitle,
+        sub: `${v.cat}｜${v.creator}｜${v.origTitle}`,
+        action: `clearSearch(); jumpToVideoById('${esc(v.id)}')`
+      });
     }
   });
 
@@ -3515,6 +4245,28 @@ document.addEventListener("DOMContentLoaded", () => {
     renderAccessories();
   }));
 
+  // Video guides filters
+  document.getElementById("vSearch").addEventListener("input", e => { state.vQuery = e.target.value; renderVideos(); });
+  document.getElementById("vLangFilter").addEventListener("change", e => { state.vLang = e.target.value; renderVideos(); });
+  document.querySelectorAll(".v-plat").forEach(btn => btn.addEventListener("click", () => {
+    state.vPlatform = btn.dataset.vp;
+    document.querySelectorAll(".v-plat").forEach(x => {
+      const on = x === btn;
+      x.classList.toggle("active", on);
+      x.setAttribute("aria-pressed", String(on));
+    });
+    renderVideos();
+  }));
+  document.querySelectorAll(".v-cat").forEach(btn => btn.addEventListener("click", () => {
+    state.vCat = btn.dataset.vc;
+    document.querySelectorAll(".v-cat").forEach(x => {
+      const on = x === btn;
+      x.classList.toggle("active", on);
+      x.setAttribute("aria-pressed", String(on));
+    });
+    renderVideos();
+  }));
+
   // Armor calculator
   ["calcLeadBase","calcLeadCur","calcLeadAcc","calcTrainBase","calcTrainCur","calcTrainAcc","calcStageB"].forEach(id => {
     document.getElementById(id).addEventListener("input", updateArmorCalc);
@@ -3544,6 +4296,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderTeams();
   renderSquadBuilder();
   renderFarmingAndTips();
+  renderVideos();
   switchTipsSubTab(state.tipsSubTab, { silentScroll: true });
   updateArmorCalc();
   updateBackButtons();
