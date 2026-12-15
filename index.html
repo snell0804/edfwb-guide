@@ -425,6 +425,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] pt-1 border-t border-[var(--card-border)]">
           <span>顯示 <strong id="wCount" class="text-[var(--foreground)]">0</strong> 個武器系列（表格最右欄直接標示 <strong>可刷關卡</strong>，手機可左右滑動快速掃覽）</span>
           <div class="flex items-center gap-3 flex-wrap">
+            <span class="inline-flex items-center gap-1"><strong class="text-[var(--primary)]">DPS</strong> 傷害×連射（副標「含填」計入裝填）</span>
             <span class="inline-flex items-center gap-1"><span class="px-1.5 py-0.5 rounded border lv-3g font-bold">LV3金</span> 稀少變種</span>
             <span class="inline-flex items-center gap-1"><span class="px-1.5 py-0.5 rounded border lv-4 font-bold">LV4</span> 優先標註低難度關卡</span>
             <button onclick="resetWeaponFilters()" class="text-[var(--link)] hover:underline">重設篩選</button>
@@ -2704,6 +2705,189 @@ function getWeaponAcquireInfo(s, it, idx) {
   };
 }
 
+function getWeaponDpsInfo(s, it) {
+  const dmg = String(it[3] ?? "").trim();
+  const ammoStr = String(it[4] ?? "").trim();
+  const reloadStr = String(it[5] ?? "").trim();
+  const rateStr = String(it[6] ?? "").trim();
+  const note = String(it[8] ?? "");
+
+  const parseNum = str => Number(String(str).replace(/,/g, ""));
+  const fmtDps = n => Math.round(n).toLocaleString();
+
+  if (rateStr === "連擊") {
+    return { main: "—", sub: "依連段招式", sortVal: 0 };
+  }
+  if (!/\d/.test(dmg)) {
+    return { main: "—", sub: "空襲多段高傷", sortVal: 0 };
+  }
+
+  const reloadSec = /^[\d.]+s$/.test(reloadStr) ? parseFloat(reloadStr) : null;
+  const isInf = ammoStr === "∞";
+  const ammoNum = isInf ? Infinity : parseInt(ammoStr, 10);
+
+  if (dmg.includes("多段→")) {
+    const base = parseNum(dmg.match(/^([\d,]+)/)[1]);
+    const baseDps = reloadSec > 0 ? base / reloadSec : base;
+    return { main: `${fmtDps(baseDps)}～`, sub: "鑽體多段破10萬+", sortVal: baseDps };
+  }
+
+  let rate = 1;
+  let tapRate = null;
+  const realRateM = rateStr.match(/實([\d.]+)\)/);
+  const tapRateM = rateStr.match(/^([\d.]+)\(連點([\d.]+)\)\/s$/);
+  const stdRateM = rateStr.match(/^([\d.]+)\/s$/);
+  if (realRateM) rate = parseFloat(realRateM[1]);
+  else if (tapRateM) { rate = parseFloat(tapRateM[1]); tapRate = parseFloat(tapRateM[2]); }
+  else if (stdRateM) rate = parseFloat(stdRateM[1]);
+
+  const calcCycle = (shotDmg, r) => {
+    if (isInf || reloadSec === null || reloadSec <= 0 || !Number.isFinite(ammoNum)) return null;
+    if (ammoNum === 1) return shotDmg / reloadSec;
+    return (shotDmg * ammoNum) / (ammoNum / r + reloadSec);
+  };
+  const hasCharge = /蓄/.test(note + (s.review || ""));
+
+  // Duration laser curtain: "70,000(20s)"
+  const durM = dmg.match(/^([\d,]+)\(([\d.]+)s\)$/);
+  if (durM) {
+    const total = parseNum(durM[1]);
+    const dur = parseFloat(durM[2]);
+    const active = total / dur;
+    const cyc = reloadSec > 0 ? total / reloadSec : null;
+    return { main: fmtDps(active), sub: cyc ? `含填 ${fmtDps(cyc)}` : `${dur}s持續`, sortVal: active };
+  }
+
+  // Lottery weapons: "7(1%→8,000)"
+  const lotM = dmg.match(/^([\d,]+)\(([\d.]+)%→([\d,]+)\)$/);
+  if (lotM) {
+    const base = parseNum(lotM[1]);
+    const p = parseFloat(lotM[2]) / 100;
+    const jack = parseNum(lotM[3]);
+    const expShot = base * (1 - p) + jack * p;
+    if (ammoNum === 1 && reloadSec > 0) {
+      const cyc = expShot / reloadSec;
+      return { main: fmtDps(cyc), sub: "含填・期望值", sortVal: cyc };
+    }
+    const burst = expShot * rate;
+    const cyc = calcCycle(expShot, rate);
+    return { main: fmtDps(burst), sub: cyc ? `期望・含填 ${fmtDps(cyc)}` : "期望值", sortVal: burst };
+  }
+
+  // Airstrike explicit total: "173×100(17,300)" or "759×30×3(68,310)"
+  const airM = dmg.match(/^[\d,]+×[\d,×]+\(([\d,]+)\)$/);
+  if (airM) {
+    const total = parseNum(airM[1]);
+    const cyc = reloadSec > 0 ? total / reloadSec : total;
+    return { main: fmtDps(cyc), sub: reloadSec > 0 ? `總傷÷${reloadSec}s` : "總傷", sortVal: cyc };
+  }
+
+  // Explicit "=total": "880(×30=26,400)"
+  const eqM = dmg.match(/=([\d,]+)\)$/);
+  if (eqM) {
+    const total = parseNum(eqM[1]);
+    const cyc = reloadSec > 0 ? total / reloadSec : total;
+    const subTxt = reloadSec > 0
+      ? (hasCharge ? `單發÷${reloadSec}s(不含蓄)` : `單發÷${reloadSec}s`)
+      : "";
+    return { main: fmtDps(cyc), sub: subTxt, sortVal: cyc };
+  }
+
+  // Multi-blast: "7,510(×3爆)"
+  const blastM = dmg.match(/^([\d,]+)\(×(\d+)爆\)$/);
+  if (blastM) {
+    const single = parseNum(blastM[1]);
+    const mult = parseInt(blastM[2], 10);
+    const full = single * mult;
+    const burst = full * rate;
+    const cyc = calcCycle(full, rate);
+    return { main: fmtDps(burst), sub: cyc ? `×${mult}爆・含填 ${fmtDps(cyc)}` : `×${mult}爆全中`, sortVal: burst };
+  }
+
+  // Direct-hit multiplier: "2,138(直6,414)"
+  const dirM = dmg.match(/^([\d,]+)\(直([\d,]+)\)$/);
+  if (dirM) {
+    const splash = parseNum(dirM[1]);
+    const direct = parseNum(dirM[2]);
+    const splashBurst = splash * rate;
+    const directBurst = direct * rate;
+    const directCyc = calcCycle(direct, rate);
+    return {
+      main: `${fmtDps(splashBurst)}～${fmtDps(directBurst)}`,
+      sub: directCyc ? `爆風～直擊・含填 ${fmtDps(directCyc)}` : "爆風～直擊",
+      sortVal: directBurst
+    };
+  }
+
+  // Multi-trap: "17,000×15"
+  const multAmmoM = dmg.match(/^([\d,]+)×(\d+)$/);
+  if (multAmmoM) {
+    const perTrap = parseNum(multAmmoM[1]);
+    const cnt = parseInt(multAmmoM[2], 10);
+    const total = perTrap * cnt;
+    const cyc = reloadSec > 0 ? total / (ammoNum / rate + reloadSec) : total;
+    return { main: fmtDps(cyc), sub: "全設÷循環", sortVal: cyc };
+  }
+
+  // Ramping / range / combo arrows: "61→488" or "690→1,725→4,312"
+  if (dmg.includes("→")) {
+    const parts = dmg.split("→").map(p => parseNum(p.match(/[\d,]+/)[0]));
+    const minD = parts[0];
+    const maxD = parts[parts.length - 1];
+    if (ammoNum === 1 && reloadSec > 0) {
+      const cycMax = maxD / reloadSec;
+      return {
+        main: fmtDps(cycMax),
+        sub: hasCharge ? `滿蓄÷${reloadSec}s(不含蓄)` : `滿威÷${reloadSec}s`,
+        sortVal: cycMax
+      };
+    }
+    if (isInf) {
+      const avgD = parts.reduce((a, b) => a + b, 0) / parts.length;
+      return {
+        main: `${fmtDps(minD * rate)}～${fmtDps(maxD * rate)}`,
+        sub: `連段均 ${fmtDps(avgD * rate)}`,
+        sortVal: maxD * rate
+      };
+    }
+    const minB = minD * rate;
+    const maxB = maxD * rate;
+    const cycMax = calcCycle(maxD, rate);
+    return {
+      main: `${fmtDps(minB)}～${fmtDps(maxB)}`,
+      sub: cycMax ? `滿威含填 ${fmtDps(cycMax)}` : "初～滿威",
+      sortVal: maxB
+    };
+  }
+
+  // Standard leading damage
+  const leadM = dmg.match(/^([\d,]+)/);
+  if (!leadM) return { main: "—", sub: "", sortVal: 0 };
+  const shotDmg = parseNum(leadM[1]);
+
+  if (ammoNum === 1 && reloadSec > 0) {
+    const cyc = shotDmg / reloadSec;
+    return { main: fmtDps(cyc), sub: `單發÷${reloadSec}s`, sortVal: cyc };
+  }
+
+  const burst = shotDmg * rate;
+  if (tapRate) {
+    const tapBurst = shotDmg * tapRate;
+    const tapCyc = calcCycle(shotDmg, tapRate);
+    return {
+      main: fmtDps(burst),
+      sub: `連點 ${fmtDps(tapBurst)}${tapCyc ? `（含填 ${fmtDps(tapCyc)}）` : ""}`,
+      sortVal: tapBurst
+    };
+  }
+  const cyc = calcCycle(shotDmg, rate);
+  return {
+    main: fmtDps(burst),
+    sub: cyc ? `含填 ${fmtDps(cyc)}` : (isInf ? "免裝填持續" : ""),
+    sortVal: burst
+  };
+}
+
 function renderWeapons() {
   const q = state.wQuery.trim().toLowerCase();
   const catSummary = document.getElementById("wCatSummary");
@@ -2738,7 +2922,7 @@ function renderWeapons() {
   container.innerHTML = list.map(s => {
     const ownerBrother = findOwnerBrother(s);
     const enrichedItems = s.items
-      .map((it, idx) => ({ it, idx, acq: getWeaponAcquireInfo(s, it, idx) }))
+      .map((it, idx) => ({ it, idx, acq: getWeaponAcquireInfo(s, it, idx), dps: getWeaponDpsInfo(s, it) }))
       .filter(({ it }) => {
         if (state.wLv === "all") return true;
         if (state.wLv === "3") return it[0] === "3" || it[0] === "3g";
@@ -2767,23 +2951,24 @@ function renderWeapons() {
           <div class="text-xs text-[var(--muted-foreground)]">取得來源：${esc(s.stage)}</div>
           <p class="text-xs leading-relaxed text-[var(--foreground)] pt-0.5">${esc(s.review)}</p>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs border-collapse min-w-[840px]">
+        <div class="overflow-x-auto" tabindex="0" role="region" aria-label="${esc(s.seriesZh)} 武器數據表">
+          <table class="w-full text-xs border-collapse min-w-[940px]">
             <thead>
               <tr class="bg-[var(--background)] text-[var(--muted-foreground)] border-b border-[var(--border)]">
-                <th class="py-2 px-2.5 text-left w-16">等級</th>
-                <th class="py-2 px-2.5 text-left min-w-[145px]">中文名稱 / 日文名稱</th>
-                <th class="py-2 px-2 text-right">傷害</th>
-                <th class="py-2 px-2 text-right">彈數</th>
-                <th class="py-2 px-2 text-right">裝填</th>
-                <th class="py-2 px-2 text-right">連射</th>
-                <th class="py-2 px-2 text-right">射程</th>
-                <th class="py-2 px-2.5 text-left min-w-[140px]">特性・備註</th>
-                <th class="py-2 px-2.5 text-left min-w-[215px]">取得關卡推薦</th>
+                <th scope="col" class="py-2 px-2.5 text-left w-16">等級</th>
+                <th scope="col" class="py-2 px-2.5 text-left min-w-[145px]">中文名稱 / 日文名稱</th>
+                <th scope="col" class="py-2 px-2 text-right">傷害</th>
+                <th scope="col" class="py-2 px-2 text-right whitespace-nowrap" title="連射 DPS = 傷害 × 連射；副標為含裝填循環 DPS（單發彈倉以 單發÷裝填 計算）">DPS</th>
+                <th scope="col" class="py-2 px-2 text-right">彈數</th>
+                <th scope="col" class="py-2 px-2 text-right">裝填</th>
+                <th scope="col" class="py-2 px-2 text-right">連射</th>
+                <th scope="col" class="py-2 px-2 text-right">射程</th>
+                <th scope="col" class="py-2 px-2.5 text-left min-w-[140px]">特性・備註</th>
+                <th scope="col" class="py-2 px-2.5 text-left min-w-[215px]">取得關卡推薦</th>
               </tr>
             </thead>
             <tbody>
-              ${enrichedItems.map(({ it, acq }) => `
+              ${enrichedItems.map(({ it, acq, dps }) => `
                 <tr class="border-b border-[var(--card-border)] last:border-b-0 hover:bg-[var(--background)] transition align-top">
                   <td class="py-2 px-2.5">${lvBadge(it[0])}</td>
                   <td class="py-2 px-2.5">
@@ -2791,6 +2976,10 @@ function renderWeapons() {
                     <div class="text-[var(--muted-foreground)]">${esc(it[2])}</div>
                   </td>
                   <td class="py-2 px-2 text-right font-mono tabular-nums font-semibold">${esc(it[3])}</td>
+                  <td class="py-2 px-2 text-right font-mono tabular-nums whitespace-nowrap">
+                    <div class="font-bold ${dps.main === "—" ? "text-[var(--muted-foreground)]" : "text-[var(--primary)]"}">${esc(dps.main)}</div>
+                    ${dps.sub ? `<div class="text-[11px] font-sans text-[var(--muted-foreground)]">${esc(dps.sub)}</div>` : ""}
+                  </td>
                   <td class="py-2 px-2 text-right font-mono tabular-nums">${esc(it[4])}</td>
                   <td class="py-2 px-2 text-right font-mono tabular-nums">${esc(it[5])}</td>
                   <td class="py-2 px-2 text-right font-mono tabular-nums">${esc(it[6])}</td>
@@ -3135,7 +3324,9 @@ function runGlobalSearch(q) {
     const matchSeries = `${s.seriesZh} ${s.seriesJp} ${s.ownerZh} ${s.cat}`.toLowerCase().includes(term);
     s.items.forEach(it => {
       if (matchSeries || `${it[1]} ${it[2]} ${it[8]}`.toLowerCase().includes(term)) {
-        hits.push({type:`武器 LV${it[0].replace('g','金')}`, title:`${it[1]} (${it[2]})`, sub:`${s.cat}｜傷害 ${it[3]}｜物主：${s.ownerZh}`, action:`clearSearch(); jumpToWeapon('${esc(it[1])}')`});
+        const dps = getWeaponDpsInfo(s, it);
+        const dpsPart = dps.main !== "—" ? `｜DPS ${dps.main}` : "";
+        hits.push({type:`武器 LV${it[0].replace('g','金')}`, title:`${it[1]} (${it[2]})`, sub:`${s.cat}｜傷害 ${it[3]}${dpsPart}｜物主：${s.ownerZh}`, action:`clearSearch(); jumpToWeapon('${esc(it[1])}')`});
       }
     });
   });
