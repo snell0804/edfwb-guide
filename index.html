@@ -426,7 +426,7 @@
             <span class="px-1.5 py-0.5 text-xs rounded border plat-bili">B站</span>
             <span>精選影片攻略連結區（YouTube / Bilibili）</span>
           </h3>
-          <p class="text-xs text-[var(--muted-foreground)]">收錄 28 部實測驗證的初代 EDFWB 攻略影片：3 分鐘 M46 速刷、M47 24 小時放置、DLC8 一發推百足、B 站本篇 60 關 INF 與全角色盤點。</p>
+          <p class="text-xs text-[var(--muted-foreground)]">收錄 29 部實測驗證的初代 EDFWB 攻略影片：3 分鐘 M46 速刷、M47 24 小時放置、DLC8 一發推百足、B 站本篇 60 關 INF 與全角色盤點。</p>
         </div>
         <div class="filter-pills shrink-0">
           <button type="button" onclick="jumpToVideos()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-95 transition">全部影片攻略 →</button>
@@ -2176,7 +2176,8 @@ const CHEESE_TACTICS = [
     stage:"INF / ARMAGEDDON DLC8",
     setup:"主控帶 LV1 刺魟M1（或任意低傷帶爆風火箭筒如居魯士II；切忌高傷或燒夷彈以免打斷百足身體！）＋其餘 3 位副角全部換成 LV1 短射程格鬥武器（防止打斷百足）＋1 位高跑速/機動角躲酸液。",
     steps:"① 開場先往 1 點鐘方向的櫻花樹／天橋與地圖邊緣懸崖移動；<br/>② INF 版只需用建物掩體躲酸液，ARM 版需應對約 6 波精準拐彎酸液，務必「每波換一棟北進建築」（依序右建築旁 → 西側商店街背 → 區塊牆旁公寓玻璃陽台側 → 北進中型樓 → 較大樓 → 停車場北側巨型公寓北西凹角，最後劍兵5全推進直達崖邊）；<br/>③ 等巨大蜈蚣頭部游至懸崖邊緣準備折返前，朝向懸崖外側射出一發火箭引爆，整條百足就會被頭部拖著一起墜崖瞬間蒸發！",
-    weaponJump:"刺魟M1"
+    weaponJump:"刺魟M1",
+    videoJump:{id:"v_yt_dlc8_solo_init",label:"推落懸崖影片示範"}
   },
   {
     cat:"全自動掛機",
@@ -2396,7 +2397,20 @@ const VIDEO_GUIDES = [
     tags:["B站實測","刷血增幅","初始血角","刷大招"],
     jump:{type:"tips",target:"armor-farm",label:"刷裝甲攻略"}
   },
-  // --- 卑鄙戰術＆逃課 (4) ---
+  // --- 卑鄙戰術＆逃課 (5) ---
+  {
+    id:"v_yt_dlc8_solo_init",
+    platform:"yt",
+    cat:"卑鄙戰術＆逃課",
+    lang:"ja",
+    url:"https://www.youtube.com/watch?v=O40JbduRWPQ",
+    creator:"rialsnogard",
+    origTitle:"【デジボク地球防衛軍】DLC M8 百脚龍虫 ARMAGEDDON オンソロ 初期体力",
+    zhTitle:"末日難度 DLC8 百腳龍蟲「初始體力單刷推落懸崖」經典示範",
+    summary:"線上單人、初始體力也能通關！經典 DLC8 百腳龍蟲推落懸崖攻略示範，完整演示無需堆裝甲就能精準將蜈蚣轟落懸崖秒殺過關。",
+    tags:["DLC8","ARMAGEDDON","推落懸崖","初始體力","百脚龍虫"],
+    jump:{type:"tips",target:"cheese",label:"DLC8 推百足教學"}
+  },
   {
     id:"v_yt_dlc8_arm",
     platform:"yt",
@@ -3789,6 +3803,9 @@ function renderActionLinks(item) {
   }
   if (item.teamJump) {
     btns.push(`<button type="button" onclick="jumpToTeam('${esc(item.teamJump)}')" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--primary)] hover:border-[var(--primary)] transition">載入推薦隊伍至模擬器 →</button>`);
+  }
+  if (item.videoJump) {
+    btns.push(`<button type="button" onclick="jumpToVideoById('${esc(item.videoJump.id)}')" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--error)] hover:border-[var(--error)] transition">▶ ${esc(item.videoJump.label)} →</button>`);
   }
   return btns.length ? `<div class="flex flex-wrap gap-2 pt-2 border-t border-[var(--card-border)]">${btns.join("")}</div>` : "";
 }
